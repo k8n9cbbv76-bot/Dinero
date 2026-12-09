@@ -11,6 +11,8 @@ const PAGINAS = [
   '/fuentes',
   '/politica-de-correcciones',
   '/sobre-nosotros',
+  '/sueldo-neto',
+  '/sueldo-neto?bruto=90000&familia=1&hijos=2015,2024&mayores=1940&discapacidad=de33a65',
   '/muestras-diseno/a',
 ];
 

@@ -24,6 +24,18 @@ const AEAT_ALGORITMO = {
   consultado: CONSULTA,
 } as const;
 
+/** Normas consolidadas en el BOE: Ley 35/2006 del IRPF y su Reglamento (RD 439/2007). */
+const LIRPF = (articulo: string) => ({
+  url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764',
+  consultado: CONSULTA,
+  norma: `Ley 35/2006 del IRPF · ${articulo}`,
+});
+const RIRPF = (articulo: string) => ({
+  url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820',
+  consultado: CONSULTA,
+  norma: `Reglamento del IRPF (RD 439/2007) · ${articulo}`,
+});
+
 const aeat = (norma: string) => ({
   ...AEAT_ALGORITMO,
   norma: `AEAT · Algoritmo de retenciones 2026 · ${norma}`,
@@ -96,6 +108,13 @@ export const PARAMETROS_2026 = {
 
   /** Retenciones de IRPF sobre rendimientos del trabajo (algoritmo oficial de la AEAT). */
   retenciones: {
+    /** Rentas anuales máximas del cónyuge para la situación familiar 2 (excluidas las exentas). */
+    rentasMaximasConyugeSituacion2: p(1500, RIRPF('art. 81.1, situación 2.ª')),
+    /** Rentas anuales máximas de un descendiente o ascendiente para dar derecho al mínimo (excluidas las exentas). */
+    rentasMaximasFamiliarACargo: p(8000, LIRPF('arts. 58.1 y 59.1')),
+    /** Edad por debajo de la cual un descendiente da derecho al mínimo (sin límite si tiene discapacidad). */
+    edadMaximaDescendiente: p(25, LIRPF('art. 58.1')),
+
     /** Otros gastos deducibles (art. 19.2.f LIRPF). */
     gastosGenerales: p(2000, aeat('Otros gastos · A. Con carácter general')),
     incrementoMovilidadGeografica: p(2000, aeat('Otros gastos · B. Movilidad geográfica')),

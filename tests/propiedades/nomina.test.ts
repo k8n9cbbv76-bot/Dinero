@@ -16,10 +16,9 @@ const perfil = fc.record({
   hijos: fc.array(fc.integer({ min: 2002, max: 2026 }), { maxLength: 5 }),
 });
 
-function entrada(
-  p: fc.RecordValue<typeof perfil> extends infer T ? T : never,
-  bruto: number,
-): EntradaSueldoNeto {
+type Perfil = typeof perfil extends fc.Arbitrary<infer T> ? T : never;
+
+function entrada(p: Perfil, bruto: number): EntradaSueldoNeto {
   return {
     año: 2026,
     brutoAnual: centimos(bruto),

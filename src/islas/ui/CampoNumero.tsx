@@ -20,23 +20,26 @@ interface Props {
   pista?: string;
   /** Solo enteros (teclado numérico sin coma). */
   entero?: boolean;
+  /** Sin separador de miles (para años: 2018, no 2.018). */
+  sinMiles?: boolean;
 }
 
-function texto(valor: number, decimales: number): string {
+function texto(valor: number, decimales: number, sinMiles = false): string {
+  if (sinMiles) return String(valor);
   const conDecimales = Number.isInteger(valor) ? 0 : decimales;
   return formatearNumero(valor, conDecimales);
 }
 
 export function CampoNumero(p: Props) {
   const decimales = p.entero ? 0 : (p.decimales ?? 2);
-  const [entrada, setEntrada] = useState(() => texto(p.valor, decimales));
+  const [entrada, setEntrada] = useState(() => texto(p.valor, decimales, p.sinMiles));
   const [error, setError] = useState<string | null>(null);
 
   // Si el valor cambia desde fuera (p. ej. al cargar un ejemplo), actualiza el texto.
   useEffect(() => {
     const actual = leerNumero(entrada);
     if (actual === null || Math.abs(actual - p.valor) > 1e-9) {
-      setEntrada(texto(p.valor, decimales));
+      setEntrada(texto(p.valor, decimales, p.sinMiles));
       setError(null);
     }
   }, [p.valor]);
@@ -95,7 +98,7 @@ export function CampoNumero(p: Props) {
           }}
           onBlur={() => {
             const n = leerNumero(entrada);
-            if (n !== null && !error) setEntrada(texto(n, decimales));
+            if (n !== null && !error) setEntrada(texto(n, decimales, p.sinMiles));
           }}
         />
         {p.unidad && (

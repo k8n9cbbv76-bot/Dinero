@@ -46,12 +46,14 @@ const c = (
 
 export const CALCULADORAS: readonly Calculadora[] = [
   // Bloque A — Trabajo y nómina
-  c('sueldo-neto', 'Sueldo bruto a neto', 'Cuánto cobrarás limpio al mes y al año.', 'trabajo', [
-    'nomina',
-    'salario',
-    'irpf',
-    'neto',
-  ]),
+  c(
+    'sueldo-neto',
+    'Sueldo bruto a neto',
+    'Cuánto cobrarás limpio al mes y al año.',
+    'trabajo',
+    ['nomina', 'salario', 'irpf', 'neto'],
+    'disponible',
+  ),
   c('sueldo-bruto', 'Sueldo neto a bruto', 'Qué bruto necesitas para cobrar un neto concreto.', 'trabajo', [
     'inverso',
     'salario',

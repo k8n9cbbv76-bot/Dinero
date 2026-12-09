@@ -1,0 +1,229 @@
+---
+import Calculadora from '@/layouts/Calculadora.astro';
+import SueldoNeto from '@/islas/nomina/SueldoNeto';
+import { ESQUEMA_NOMINA, entradaNomina, type EstadoNomina } from '@/lib/formulario-nomina';
+import { escribirEstado, estadoPorDefecto } from '@/lib/estado-url';
+import { euros } from '@/motor/comun/dinero';
+import { formatearEuros, formatearPorcentaje } from '@/motor/comun/formato';
+import { calcularSueldoNeto } from '@/motor/nomina/sueldo-neto';
+import { PARAMETROS_2026 as P } from '@/motor/parametros/2026';
+
+const R = P.retenciones;
+const SS = P.seguridadSocial;
+const T = SS.tipos;
+const eur = (x: number) => formatearEuros(euros(x), { decimalesSiHace: true });
+const pct = (x: number) => formatearPorcentaje(x, Number.isInteger(x) ? 0 : 2);
+const ssIndefinido =
+  T.contingenciasComunes.valor.trabajador +
+  T.desempleoIndefinido.valor.trabajador +
+  T.formacionProfesional.valor.trabajador +
+  T.mei.valor.trabajador;
+const ssTemporal =
+  ssIndefinido - T.desempleoIndefinido.valor.trabajador + T.desempleoTemporal.valor.trabajador;
+const L = R.limitesExcluyentes.valor;
+const [d1, d2, d3, d4] = R.minimoDescendientes.valor;
+
+// Ejemplos resueltos: se calculan con el mismo motor al generar la página.
+const base = estadoPorDefecto(ESQUEMA_NOMINA);
+const ejemplos: { titulo: string; estado: EstadoNomina }[] = [
+  { titulo: 'Soltero, 28 años, 20.000 € en 14 pagas', estado: { ...base, bruto: 20000, edad: 28 } },
+  {
+    titulo: 'Casado con cónyuge sin ingresos y 2 hijos, 30.000 € en 12 pagas',
+    estado: { ...base, bruto: 30000, pagas: '12', edad: 40, familia: '2', hijos: [2016, 2020] },
+  },
+  {
+    titulo: 'Familia monoparental con 1 hijo, 38.000 € en 14 pagas',
+    estado: { ...base, bruto: 38000, edad: 45, familia: '1', hijos: [2014] },
+  },
+  {
+    titulo: 'Contrato temporal de 6 meses, 18.000 € en 12 pagas',
+    estado: { ...base, bruto: 18000, pagas: '12', edad: 24, contrato: 'temporal-corto' },
+  },
+  { titulo: 'Soltero, 70.000 € en 14 pagas', estado: { ...base, bruto: 70000, edad: 38 } },
+];
+const filas = ejemplos.map((e) => {
+  const t = entradaNomina(e.estado);
+  if (!t.ok) throw new Error(`Ejemplo no calculable: ${e.titulo}`);
+  const r = calcularSueldoNeto(P, t.entrada);
+  return { ...e, r, enlace: `/sueldo-neto?${escribirEstado(ESQUEMA_NOMINA, e.estado)}` };
+});
+
+const preguntas = [
+  {
+    pregunta: '¿Qué diferencia hay entre sueldo bruto y sueldo neto?',
+    respuesta:
+      'El <strong>bruto</strong> es lo que pacta la empresa contigo, antes de descuentos. El <strong>neto</strong> es lo que llega a tu cuenta: el bruto menos tus cotizaciones a la Seguridad Social y la retención de IRPF. La empresa paga además sus propias cotizaciones, que no salen de tu sueldo.',
+  },
+  {
+    pregunta: '¿Cuánto me descuentan de Seguridad Social?',
+    respuesta: `Con contrato indefinido, un ${pct(ssIndefinido)} de tu base de cotización: ${pct(T.contingenciasComunes.valor.trabajador)} por contingencias comunes, ${pct(T.desempleoIndefinido.valor.trabajador)} por desempleo, ${pct(T.formacionProfesional.valor.trabajador)} por formación profesional y ${pct(T.mei.valor.trabajador)} por el Mecanismo de Equidad Intergeneracional (MEI). Con contrato temporal, el desempleo sube al ${pct(T.desempleoTemporal.valor.trabajador)} y el total queda en un ${pct(ssTemporal)}. La base tiene un máximo de ${eur(SS.baseMaximaMensual.valor)} al mes en 2026.`,
+  },
+  {
+    pregunta: '¿Por qué mi sueldo neto no depende de la comunidad autónoma?',
+    respuesta:
+      'Porque la <strong>retención</strong> que te aplica la empresa cada mes se calcula con el mismo procedimiento en todo el territorio común, sin tener en cuenta la comunidad. La comunidad sí influye en el impuesto final, que se ajusta en la declaración de la renta. Hay dos excepciones: <strong>Ceuta y Melilla</strong>, con una bonificación del 60 %, y el <strong>País Vasco y Navarra</strong>, que tienen su propio IRPF.',
+  },
+  {
+    pregunta: '¿Qué me conviene más, 12 o 14 pagas?',
+    respuesta:
+      'Al año cobras prácticamente lo mismo: solo cambia cómo se reparte. Con 14 pagas, cada nómina mensual es más baja, pero en junio y diciembre recibes una paga extra. Con 12 pagas (o con las extras prorrateadas), el dinero llega repartido a partes iguales. Elegir una u otra no cambia ni la Seguridad Social ni el IRPF que pagas en el año.',
+  },
+  {
+    pregunta: '¿Por qué la paga extra es más alta que una nómina normal?',
+    respuesta:
+      'Porque la paga extra no lleva descuento de Seguridad Social. Las cotizaciones se pagan cada mes sobre una base que ya incluye la parte proporcional de las pagas extra, así que cuando llega la paga extra solo se le resta la retención de IRPF.',
+  },
+  {
+    pregunta: '¿Qué es el MEI que aparece en la nómina?',
+    respuesta: `Es el <strong>Mecanismo de Equidad Intergeneracional</strong>, una cotización adicional destinada al fondo de reserva de las pensiones. En 2026 es del ${pct(T.mei.valor.trabajador + T.mei.valor.empresa)} de la base de cotización: ${pct(T.mei.valor.trabajador)} lo pagas tú y ${pct(T.mei.valor.empresa)} la empresa. Irá subiendo poco a poco hasta 2029.`,
+  },
+  {
+    pregunta: '¿Qué es la cotización de solidaridad?',
+    respuesta: `Desde 2025, quien cobra más de la base máxima de cotización (${eur(SS.baseMaximaMensual.valor)} al mes en 2026) paga una cotización adicional por la parte que la supera. Se reparte entre la empresa y el trabajador en la misma proporción que las contingencias comunes. Si tu sueldo no supera la base máxima, no te afecta.`,
+  },
+  {
+    pregunta: '¿Tener hijos cambia lo que cobro cada mes?',
+    respuesta: `Sí. Los hijos que viven contigo, son menores de ${R.edadMaximaDescendiente.valor} años y no ganan más de ${eur(R.rentasMaximasFamiliarACargo.valor)} al año aumentan tu <strong>mínimo familiar</strong>: ${eur(d1)} por el primero, ${eur(d2)} por el segundo, ${eur(d3)} por el tercero y ${eur(d4)} por cada uno de los siguientes, más ${eur(R.incrementoDescendienteMenor3.valor)} por cada hijo menor de 3 años. Eso reduce la retención y aumenta tu neto. Si los hijos viven también con el otro progenitor, el mínimo se reparte a medias.`,
+  },
+  {
+    pregunta: '¿A partir de qué sueldo me retienen IRPF?',
+    respuesta: `Depende de tu situación familiar. Por ejemplo, una persona sin hijos que no está en la situación de cónyuge sin ingresos no tiene retención si gana ${eur(L.situacion3[0])} o menos al año. Con un cónyuge que gana ${eur(R.rentasMaximasConyugeSituacion2.valor)} o menos y sin hijos, el límite es ${eur(L.situacion2[0])}. Una familia monoparental con un hijo no tiene retención hasta ${eur(L.situacion1[1])}.`,
+  },
+  {
+    pregunta: '¿Por qué mi nómina no coincide exactamente con este cálculo?',
+    respuesta:
+      'Puede haber varias razones: tu empresa recalcula la retención cuando cambian tus datos o tu sueldo durante el año (regularización); tienes complementos, horas extra o pagos en especie que varían cada mes; has pedido una retención más alta; o cotizas por accidentes de trabajo u otros conceptos de tu convenio. Esta calculadora da el resultado para un año completo con un sueldo constante.',
+  },
+  {
+    pregunta: '¿Puedo pedir que me retengan más o menos IRPF?',
+    respuesta:
+      'Puedes pedir <strong>más</strong>: basta con solicitarlo a la empresa por escrito (modelo 145), y así evitas pagar en la declaración de la renta. No puedes pedir que te retengan menos de lo que corresponde. Si tu situación cambia (nace un hijo, te casas…), comunícalo con el modelo 145 para que tu retención se ajuste.',
+  },
+  {
+    pregunta: '¿Sirve para jornada parcial, autónomos o el País Vasco y Navarra?',
+    respuesta:
+      'No. Está pensada para trabajadores por cuenta ajena del Régimen General a jornada completa, en territorio de régimen común (incluidas Ceuta y Melilla). Con jornada parcial las bases de cotización se calculan de otra forma; los autónomos tienen su propia cuota; y el País Vasco y Navarra tienen tablas de retención forales que todavía no incluimos.',
+  },
+];
+
+const pasos = [
+  'Calcula la base de cotización mensual: el sueldo bruto anual dividido entre 12, entre la base mínima de tu grupo y la base máxima.',
+  'Aplica los tipos de cotización del trabajador (contingencias comunes, desempleo, formación profesional y MEI) para obtener la Seguridad Social mensual.',
+  'Calcula el tipo de retención de IRPF con el algoritmo de la Agencia Tributaria, según tu sueldo y tu situación personal y familiar.',
+  'Resta a cada paga la Seguridad Social y la retención de IRPF para obtener el neto.',
+];
+---
+
+<Calculadora
+  slug="sueldo-neto"
+  tituloSeo="Calculadora sueldo neto 2026: de bruto a neto"
+  descripcion="Calcula tu sueldo neto mensual y anual en 2026 a partir del bruto: Seguridad Social, retención de IRPF y paga extra, con el algoritmo oficial de la AEAT."
+  h1="Calculadora de sueldo neto 2026"
+  entradilla="Descubre cuánto cobrarás limpio al mes y al año a partir de tu sueldo bruto, con el mismo cálculo de retención que usa la Agencia Tributaria."
+  preguntas={preguntas}
+  pasos={pasos}
+  ultimaRevision="2026-12-09"
+  fuentes={[
+    {
+      texto: 'Agencia Tributaria: algoritmo de cálculo del tipo de retención 2026 (PDF)',
+      url: 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf',
+    },
+    {
+      texto: 'Agencia Tributaria: simulador de retenciones 2026',
+      url: 'https://www2.agenciatributaria.gob.es/wlpl/PRET-R200/R260/index.zul',
+    },
+    {
+      texto: 'Seguridad Social: bases y tipos de cotización 2026',
+      url: 'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/36537',
+    },
+  ]}
+  normativa={[
+    {
+      texto: 'Ley 35/2006, del Impuesto sobre la Renta de las Personas Físicas',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764',
+    },
+    {
+      texto: 'Reglamento del IRPF (RD 439/2007), arts. 80 a 89',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820',
+    },
+    {
+      texto: 'Ley General de la Seguridad Social (RDLeg. 8/2015)',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724',
+    },
+  ]}
+>
+  <SueldoNeto client:load />
+
+  <Fragment slot="como-se-calcula">
+    <h2>Cómo se calcula el sueldo neto</h2>
+    <p>
+      Tu sueldo neto es el <strong>bruto</strong> menos dos descuentos: lo que aportas a la{' '}
+      <strong>Seguridad Social</strong> y la <strong>retención de IRPF</strong>, que es un adelanto del
+      impuesto sobre la renta.
+    </p>
+    <h3>1. Seguridad Social</h3>
+    <p>
+      Se calcula cada mes sobre tu <em>base de cotización</em>: tu sueldo mensual con la parte proporcional de
+      las pagas extra. La base no puede ser menor que la mínima de tu grupo profesional ni mayor que la máxima
+      ({eur(SS.baseMaximaMensual.valor)} al mes en 2026). Con contrato indefinido pagas en total un{' '}
+      {pct(ssIndefinido)} de esa base; con contrato temporal, un {pct(ssTemporal)}.
+    </p>
+    <h3>2. Retención de IRPF</h3>
+    <p>
+      Tu empresa calcula un porcentaje de retención para todo el año siguiendo el procedimiento oficial de la
+      Agencia Tributaria. A grandes rasgos, al sueldo bruto se le restan las cotizaciones y unos gastos fijos
+      ({eur(R.gastosGenerales.valor)}
+      al año), y se aplica una reducción si el sueldo es bajo. Sobre esa cantidad se aplica la escala de
+      retenciones (del {pct(R.escala.valor[0].tipo)} al {pct(R.escala.valor[R.escala.valor.length - 1]!.tipo)}
+      ), y se descuenta lo que corresponde al <strong>mínimo personal y familiar</strong>:{' '}
+      {eur(R.minimoContribuyente.valor)} por ti, más importes por hijos, mayores a cargo o discapacidad. El
+      resultado, dividido entre el sueldo bruto, es tu tipo de retención.
+    </p>
+    <h3>3. Del bruto al neto</h3>
+    <p>
+      A cada nómina se le resta la Seguridad Social del mes y el porcentaje de retención. En las pagas extra
+      solo se resta la retención, porque sus cotizaciones ya se pagaron repartidas durante el año.
+    </p>
+  </Fragment>
+
+  <Fragment slot="ejemplos">
+    <h2>Ejemplos resueltos</h2>
+    <p>Calculados con los parámetros de 2026, para un trabajador de los grupos 4 a 7 en territorio común.</p>
+    <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Ejemplos resueltos">
+      <table class="tabla">
+        <caption class="solo-lector">Ejemplos de sueldo neto</caption>
+        <thead>
+          <tr>
+            <th scope="col">Caso</th>
+            <th scope="col" class="num">
+              Neto mensual
+            </th>
+            <th scope="col" class="num">
+              Retención
+            </th>
+            <th scope="col" class="num">
+              Neto anual
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr>
+              <th scope="row">
+                <a href={f.enlace}>{f.titulo}</a>
+              </th>
+              <td class="num">
+                {formatearEuros(f.r.netoMensual)}
+                {f.r.netoPagaExtra !== null && (
+                  <span class="desglose__nota">× 12 + 2 extras de {formatearEuros(f.r.netoPagaExtra)}</span>
+                )}
+              </td>
+              <td class="num">{pct(f.r.retencion.tipo)}</td>
+              <td class="num">{formatearEuros(f.r.netoAnual)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Fragment>
+</Calculadora>
