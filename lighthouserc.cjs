@@ -9,7 +9,7 @@ module.exports = {
         'http://localhost/metodologia.html',
         'http://localhost/muestras-diseno/a.html',
       ],
-      numberOfRuns: 1,
+      numberOfRuns: 3,
       settings: { chromeFlags: '--no-sandbox --headless=new' },
     },
     assert: {
