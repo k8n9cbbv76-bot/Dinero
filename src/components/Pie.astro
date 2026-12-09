@@ -1,0 +1,103 @@
+---
+import { SITIO } from '@/config/sitio';
+import { ENLACES_PIE } from '@/config/navegacion';
+import { BLOQUES } from '@/config/calculadoras';
+
+const año = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div>
+      <p class="pie__marca">{SITIO.nombre}</p>
+      <p class="pie__texto">
+        Calculadoras basadas en fuentes oficiales (BOE, Agencia Tributaria, Seguridad Social y SEPE). Los
+        resultados son orientativos y no constituyen asesoramiento profesional.
+      </p>
+    </div>
+    <nav aria-label="Calculadoras por tema">
+      <p class="pie__titulo">Calculadoras</p>
+      <ul>
+        {Object.entries(BLOQUES).map(([clave, b]) => (
+          <li>
+            <a href={`/#${clave}`}>{b.titulo}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <nav aria-label="Sobre el portal">
+      <p class="pie__titulo">El portal</p>
+      <ul>
+        {ENLACES_PIE.portal.map((e) => (
+          <li>
+            <a href={e.href}>{e.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <nav aria-label="Información legal">
+      <p class="pie__titulo">Legal</p>
+      <ul>
+        {ENLACES_PIE.legal.map((e) => (
+          <li>
+            <a href={e.href}>{e.texto}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="contenedor pie__final">
+    <p>
+      © {año} {SITIO.nombre}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    margin-top: var(--esp-8);
+    background: var(--c-superficie);
+    border-top: 1px solid var(--c-borde);
+    font-size: var(--t-sm);
+    color: var(--c-texto-suave);
+  }
+  .pie__rejilla {
+    display: grid;
+    gap: var(--esp-5);
+    padding-block: var(--esp-6);
+  }
+  @media (min-width: 48rem) {
+    .pie__rejilla {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+  }
+  .pie__marca,
+  .pie__titulo {
+    font-weight: 700;
+    color: var(--c-texto);
+    margin-bottom: var(--esp-2);
+  }
+  .pie ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pie li {
+    margin-bottom: var(--esp-1);
+  }
+  .pie a {
+    color: var(--c-texto-suave);
+    display: inline-block;
+    padding-block: var(--esp-1);
+  }
+  .pie a:hover {
+    color: var(--c-primario);
+  }
+  .pie__final {
+    border-top: 1px solid var(--c-borde);
+    padding-block: var(--esp-4);
+  }
+  .pie__final p {
+    margin: 0;
+  }
+</style>

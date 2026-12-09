@@ -1,0 +1,62 @@
+---
+/** Migas de pan visibles + datos estructurados BreadcrumbList. */
+import { SITIO } from '@/config/sitio';
+
+export interface Miga {
+  texto: string;
+  href?: string;
+}
+interface Props {
+  migas: readonly Miga[];
+}
+const { migas } = Astro.props;
+const todas: Miga[] = [{ texto: 'Inicio', href: '/' }, ...migas];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: todas.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: m.texto,
+    ...(m.href ? { item: new URL(m.href, SITIO.url).href } : {}),
+  })),
+};
+---
+
+<nav aria-label="Estás aquí" class="migas">
+  <ol>
+    {todas.map((m, i) => (
+      <li>
+        {m.href && i < todas.length - 1 ? (
+          <a href={m.href}>{m.texto}</a>
+        ) : (
+          <span aria-current="page">{m.texto}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<style>
+  .migas {
+    font-size: var(--t-sm);
+    color: var(--c-texto-suave);
+    padding-block: var(--esp-4) var(--esp-2);
+  }
+  .migas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .migas li:not(:last-child)::after {
+    content: '›';
+    margin-left: var(--esp-1);
+    color: var(--c-borde-fuerte);
+  }
+  .migas a {
+    color: var(--c-texto-suave);
+  }
+</style>

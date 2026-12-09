@@ -1,0 +1,141 @@
+---
+import { SITIO } from '@/config/sitio';
+import { BLOQUES, CALCULADORAS } from '@/config/calculadoras';
+import Buscador from '@/islas/Buscador';
+import Logo from '@/components/Logo.astro';
+
+const entradas = CALCULADORAS.map((c) => ({
+  slug: c.slug,
+  titulo: c.titulo,
+  resumen: c.resumen,
+  bloque: BLOQUES[c.bloque].titulo,
+  claves: c.claves ?? [],
+  disponible: c.estado !== 'proximamente',
+}));
+---
+
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a href="/" class="cabecera__marca" aria-label={`${SITIO.nombre}, ir al inicio`}>
+      <Logo />
+      <span>{SITIO.nombre}</span>
+    </a>
+    <div class="cabecera__acciones">
+      <Buscador client:idle entradas={entradas} />
+      <button
+        type="button"
+        class="cabecera__modo"
+        id="boton-modo"
+        aria-label="Cambiar entre modo claro y oscuro"
+      >
+        <svg class="icono-sol" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path
+            d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        <svg class="icono-luna" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const boton = document.getElementById('boton-modo');
+    if (!boton) return;
+    const raiz = document.documentElement;
+    const oscuroActivo = () =>
+      raiz.dataset.modo === 'oscuro' ||
+      (raiz.dataset.modo !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+    const actualizar = () => {
+      const oscuro = oscuroActivo();
+      boton.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      boton.dataset.oscuro = String(oscuro);
+    };
+    boton.addEventListener('click', () => {
+      const nuevo = oscuroActivo() ? 'claro' : 'oscuro';
+      raiz.dataset.modo = nuevo;
+      try {
+        localStorage.setItem('modo', nuevo);
+      } catch {
+        // Sin acceso a localStorage (modo privado): se usa el modo del sistema.
+      }
+      actualizar();
+    });
+    actualizar();
+  })();
+</script>
+
+<style>
+  .cabecera {
+    background: var(--c-superficie);
+    border-bottom: 1px solid var(--c-borde);
+  }
+  .cabecera__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    min-height: 4rem;
+  }
+  .cabecera__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    color: var(--c-texto);
+    font-family: var(--f-titulos);
+    font-weight: var(--peso-titulos);
+    font-size: var(--t-lg);
+    letter-spacing: var(--espaciado-titulos);
+    text-decoration: none;
+  }
+  .cabecera__marca:hover {
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+  .cabecera__acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+  }
+  .cabecera__modo {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--c-borde);
+    border-radius: var(--radio);
+    background: transparent;
+    color: var(--c-texto);
+    cursor: pointer;
+  }
+  .cabecera__modo:hover {
+    background: var(--c-superficie-2);
+  }
+  .icono-sol {
+    display: none;
+  }
+  .cabecera__modo[data-oscuro='true'] .icono-sol {
+    display: block;
+  }
+  .cabecera__modo[data-oscuro='true'] .icono-luna {
+    display: none;
+  }
+  @media (max-width: 26rem) {
+    .cabecera__marca span {
+      font-size: var(--t-md);
+    }
+  }
+</style>

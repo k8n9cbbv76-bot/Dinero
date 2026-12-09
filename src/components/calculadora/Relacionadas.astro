@@ -1,0 +1,79 @@
+---
+import { CALCULADORAS, calculadora } from '@/config/calculadoras';
+
+interface Props {
+  slug: string;
+  /** Slugs elegidos a mano; si no se indican, se usan las del mismo bloque. */
+  slugs?: readonly string[];
+}
+const { slug, slugs } = Astro.props;
+const actual = calculadora(slug);
+const elegidas = (
+  slugs ??
+  actual.relacionadas ??
+  CALCULADORAS.filter((c) => c.bloque === actual.bloque).map((c) => c.slug)
+)
+  .filter((s) => s !== slug)
+  .map((s) => calculadora(s))
+  .filter((c) => c.estado !== 'proximamente')
+  .slice(0, 6);
+---
+
+{elegidas.length > 0 && (
+  <section aria-labelledby="titulo-relacionadas">
+    <h2 id="titulo-relacionadas">Calculadoras relacionadas</h2>
+    <ul class="relacionadas">
+      {elegidas.map((c) => (
+        <li>
+          <a href={`/${c.slug}`} class="relacionadas__enlace">
+            <span class="relacionadas__titulo">{c.titulo}</span>
+            <span class="relacionadas__resumen">{c.resumen}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .relacionadas {
+    display: grid;
+    gap: var(--esp-3);
+    list-style: none;
+    padding: 0;
+  }
+  @media (min-width: 40rem) {
+    .relacionadas {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .relacionadas {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .relacionadas__enlace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--esp-4);
+    border: 1px solid var(--c-borde);
+    border-radius: var(--radio);
+    background: var(--c-superficie);
+    text-decoration: none;
+    color: var(--c-texto);
+  }
+  .relacionadas__enlace:hover {
+    border-color: var(--c-primario);
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+  .relacionadas__titulo {
+    font-weight: 600;
+    color: var(--c-primario);
+  }
+  .relacionadas__resumen {
+    font-size: var(--t-sm);
+    color: var(--c-texto-suave);
+  }
+</style>

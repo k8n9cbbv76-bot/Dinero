@@ -1,0 +1,112 @@
+---
+/**
+ * Plantilla común de TODAS las calculadoras (estructura del encargo, apartado 5):
+ *  1. H1 + frase           2. Formulario (isla)       3. Resultado y desglose (isla)
+ *  4. Gráfico (isla)       5. Cómo se calcula         6. Ejemplos resueltos
+ *  7. Preguntas frecuentes 8. Fuentes y normativa     9. Relacionadas
+ * 10. Aviso orientativo   11. Acciones (copiar enlace, imprimir; comparar en la fase 9)
+ */
+import Base from '@/layouts/Base.astro';
+import Migas from '@/components/Migas.astro';
+import PreguntasFrecuentes, { type Pregunta } from '@/components/calculadora/PreguntasFrecuentes.astro';
+import Fuentes, { type EnlaceFuente } from '@/components/calculadora/Fuentes.astro';
+import Relacionadas from '@/components/calculadora/Relacionadas.astro';
+import AvisoOrientativo from '@/components/calculadora/AvisoOrientativo.astro';
+import Acciones from '@/components/calculadora/Acciones.astro';
+import { BLOQUES, calculadora } from '@/config/calculadoras';
+import { SITIO } from '@/config/sitio';
+
+interface Props {
+  slug: string;
+  /** Título SEO (etiqueta <title>), ≤ 60 caracteres. */
+  tituloSeo: string;
+  /** Meta descripción, 120–155 caracteres. */
+  descripcion: string;
+  h1: string;
+  entradilla: string;
+  preguntas: readonly Pregunta[];
+  fuentes: readonly EnlaceFuente[];
+  normativa?: readonly EnlaceFuente[];
+  ultimaRevision: string;
+  /** Pasos para el JSON-LD HowTo. */
+  pasos?: readonly string[];
+  relacionadas?: readonly string[];
+}
+
+const p = Astro.props;
+const calc = calculadora(p.slug);
+const bloque = BLOQUES[calc.bloque];
+const url = new URL(`/${p.slug}`, SITIO.url).href;
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: p.h1,
+    url,
+    description: p.descripcion,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    inLanguage: 'es-ES',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    dateModified: p.ultimaRevision,
+    publisher: { '@type': 'Organization', name: SITIO.nombre, url: SITIO.url },
+  },
+];
+if (p.pasos && p.pasos.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: `Cómo se calcula: ${p.h1}`,
+    step: p.pasos.map((texto, i) => ({ '@type': 'HowToStep', position: i + 1, text: texto })),
+  });
+}
+---
+
+<Base titulo={p.tituloSeo} descripcion={p.descripcion} ruta={`/${p.slug}`} jsonLd={jsonLd}>
+  <div class="contenedor">
+    <Migas migas={[{ texto: bloque.titulo, href: `/#${calc.bloque}` }, { texto: calc.titulo }]} />
+    <header class="calc-cabecera">
+      <h1>{p.h1}</h1>
+      <p class="calc-entradilla">{p.entradilla}</p>
+    </header>
+
+    <div class="calc-herramienta">
+      <slot />
+    </div>
+    <Acciones />
+
+    <slot name="tras-resultado" />
+
+    <div class="calc-contenido prosa">
+      <slot name="como-se-calcula" />
+      <slot name="ejemplos" />
+      <slot name="contenido" />
+    </div>
+
+    <div class="prosa">
+      <PreguntasFrecuentes preguntas={p.preguntas} />
+      <Fuentes fuentes={p.fuentes} normativa={p.normativa ?? []} ultimaRevision={p.ultimaRevision} />
+    </div>
+    <Relacionadas slug={p.slug} {...(p.relacionadas ? { slugs: p.relacionadas } : {})} />
+    <div class="calc-aviso">
+      <AvisoOrientativo />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .calc-cabecera {
+    margin-bottom: var(--esp-5);
+  }
+  .calc-entradilla {
+    font-size: var(--t-lg);
+    color: var(--c-texto-suave);
+    max-width: var(--ancho-texto);
+    margin: 0;
+  }
+  .calc-aviso {
+    margin-top: var(--esp-6);
+  }
+</style>

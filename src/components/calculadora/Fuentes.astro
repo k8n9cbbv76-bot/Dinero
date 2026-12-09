@@ -1,0 +1,60 @@
+---
+/** Fuentes oficiales, normativa aplicable y fecha de la última revisión. */
+export interface EnlaceFuente {
+  texto: string;
+  url: string;
+}
+interface Props {
+  fuentes: readonly EnlaceFuente[];
+  normativa?: readonly EnlaceFuente[];
+  /** «AAAA-MM-DD» */
+  ultimaRevision: string;
+}
+const { fuentes, normativa = [], ultimaRevision } = Astro.props;
+const fechaLegible = new Date(`${ultimaRevision}T12:00:00Z`).toLocaleDateString('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<section aria-labelledby="titulo-fuentes" class="fuentes">
+  <h2 id="titulo-fuentes">Fuentes oficiales y normativa</h2>
+  <ul>
+    {fuentes.map((f) => (
+      <li>
+        <a href={f.url} rel="noopener" target="_blank">
+          {f.texto}
+          <span class="solo-lector"> (se abre en una pestaña nueva)</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {normativa.length > 0 && (
+    <>
+      <h3>Normativa aplicable</h3>
+      <ul>
+        {normativa.map((f) => (
+          <li>
+            <a href={f.url} rel="noopener" target="_blank">
+              {f.texto}
+              <span class="solo-lector"> (se abre en una pestaña nueva)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  <p class="fuentes__revision">
+    Última revisión: <time datetime={ultimaRevision}>{fechaLegible}</time>. ¿Has visto un error?
+    <a href="/politica-de-correcciones">Avísanos</a>.
+  </p>
+</section>
+
+<style>
+  .fuentes__revision {
+    font-size: var(--t-sm);
+    color: var(--c-texto-suave);
+  }
+</style>

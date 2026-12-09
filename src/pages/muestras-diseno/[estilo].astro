@@ -1,0 +1,71 @@
+---
+/** Muestras de las 3 direcciones visuales (decisión D2). No se indexan. */
+import Base from '@/layouts/Base.astro';
+import DemoDiseno from '@/islas/DemoDiseno';
+import PreguntasFrecuentes from '@/components/calculadora/PreguntasFrecuentes.astro';
+import AvisoOrientativo from '@/components/calculadora/AvisoOrientativo.astro';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { estilo: 'a' },
+      props: {
+        nombre: 'A · Banca serena',
+        desc: 'Azul institucional, verde para los resultados, tipografía Inter. Limpia, sobria y muy legible.',
+      },
+    },
+    {
+      params: { estilo: 'b' },
+      props: {
+        nombre: 'B · Editorial',
+        desc: 'Tonos papel, verde bosque, títulos con serifa (Source Serif). Transmite rigor, como un periódico económico.',
+      },
+    },
+    {
+      params: { estilo: 'c' },
+      props: {
+        nombre: 'C · Fintech luminosa',
+        desc: 'Índigo y turquesa, esquinas redondeadas, tipografía Plus Jakarta Sans. Moderna y cercana, como una app bancaria.',
+      },
+    },
+  ];
+}
+const { estilo } = Astro.params as { estilo: 'a' | 'b' | 'c' };
+const { nombre, desc } = Astro.props;
+---
+
+<Base
+  titulo={`Muestra de diseño ${nombre}`}
+  descripcion="Muestra de diseño interna."
+  noIndexar
+  estilo={estilo}
+>
+  <div class="contenedor">
+    <p class="aviso aviso--atencion" style="margin-top: 1rem">
+      <strong>Muestra de diseño {nombre}.</strong> {desc} Las cifras son ficticias.{' '}
+      <a href="/muestras-diseno/a">A</a> · <a href="/muestras-diseno/b">B</a> ·{' '}
+      <a href="/muestras-diseno/c">C</a>
+    </p>
+    <h1>Calculadora de sueldo neto</h1>
+    <p style="font-size: var(--t-lg); color: var(--c-texto-suave); max-width: 42rem">
+      Descubre cuánto cobrarás limpio al mes según tu sueldo bruto, tu comunidad y tu situación familiar.
+    </p>
+    <DemoDiseno client:load />
+    <div class="prosa">
+      <h2>Cómo se calcula</h2>
+      <p>
+        A tu sueldo bruto se le restan las <a href="#">cotizaciones a la Seguridad Social</a> y la retención
+        de IRPF. El resultado es lo que recibes en tu cuenta.
+      </p>
+      <PreguntasFrecuentes
+        preguntas={[
+          { pregunta: '¿Qué diferencia hay entre bruto y neto?', respuesta: '<p>Texto de ejemplo.</p>' },
+          { pregunta: '¿Cobro más con 12 o con 14 pagas?', respuesta: '<p>Texto de ejemplo.</p>' },
+        ]}
+      />
+    </div>
+    <div style="margin-top: 2rem">
+      <AvisoOrientativo />
+    </div>
+  </div>
+</Base>

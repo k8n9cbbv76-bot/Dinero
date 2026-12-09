@@ -1,0 +1,52 @@
+---
+import '@/styles/global.css';
+import '@/styles/islas.css';
+import Cabeza from '@/components/seo/Cabeza.astro';
+import Cabecera from '@/components/Cabecera.astro';
+import Pie from '@/components/Pie.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta?: string;
+  imagen?: string;
+  noIndexar?: boolean;
+  jsonLd?: readonly object[];
+  tipoOg?: 'website' | 'article';
+  /** Fuerza una dirección visual (solo para la página de muestras de diseño). */
+  estilo?: 'a' | 'b' | 'c';
+}
+
+const { estilo, ...cabeza } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-estilo={estilo ?? 'a'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b4f8a" />
+    <link rel="preload" href="/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Cabeza {...cabeza} />
+    <script is:inline>
+      // Aplica el modo claro/oscuro elegido antes de pintar, para evitar parpadeos.
+      try {
+        const m = localStorage.getItem('modo');
+        if (m === 'claro' || m === 'oscuro') document.documentElement.dataset.modo = m;
+      } catch {
+        // Sin acceso a localStorage (modo privado): se usa el modo del sistema.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="saltar-contenido" href="#contenido">
+      Saltar al contenido
+    </a>
+    <Cabecera />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>
