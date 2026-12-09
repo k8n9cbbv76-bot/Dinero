@@ -3,7 +3,7 @@
 > Documento vivo. Se actualiza al terminar cada tarea.
 > Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (necesita al propietario)
 >
-> **Estado actual:** Fase 2 casi cerrada: sueldo neto (con estimación de la renta en las 17 territorios de régimen común), neto→bruto y retención IRPF publicados; 30 casos dorados AEAT en verde. Siguiente: plantilla en `CLAUDE.md`, decidir si se incluyen los parámetros 2025 y empezar la fase 3 (finiquito).
+> **Estado actual:** Fase 2 casi cerrada: sueldo neto (con estimación de la renta en los 17 territorios de régimen común: 15 comunidades, Ceuta y Melilla), neto→bruto y retención IRPF publicados; 30 casos dorados AEAT en verde. Siguiente: plantilla en `CLAUDE.md`, decidir si se incluyen los parámetros 2025 y empezar la fase 3 (finiquito).
 > **Última actualización:** 2026-12-09
 
 ---
