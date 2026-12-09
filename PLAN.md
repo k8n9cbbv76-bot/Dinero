@@ -3,7 +3,7 @@
 > Documento vivo. Se actualiza al terminar cada tarea.
 > Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (necesita al propietario)
 >
-> **Estado actual:** Fase 2 en curso: sueldo neto, neto→bruto y retención IRPF publicados, con casos dorados AEAT en verde. Siguiente: estimación de la renta por comunidades (escalas autonómicas) y parámetros 2025.
+> **Estado actual:** Fase 2 casi cerrada: sueldo neto (con estimación de la renta en las 17 territorios de régimen común), neto→bruto y retención IRPF publicados; 30 casos dorados AEAT en verde. Siguiente: plantilla en `CLAUDE.md`, decidir si se incluyen los parámetros 2025 y empezar la fase 3 (finiquito).
 > **Última actualización:** 2026-12-09
 
 ---
@@ -152,22 +152,23 @@
 ### FASE 2 — Motor + Sueldo neto (calculadora estrella y plantilla de todas)
 **2.1 Parámetros 2025 y 2026 (verificados con fuente oficial)**
 - [~] Seguridad Social: (2026 hecho; falta 2025) tipos de contingencias comunes, desempleo (indefinido/temporal), FP, MEI, bases mínimas por grupo y máxima, cotización adicional de solidaridad (si aplica).
-- [~] IRPF estatal: (2026: lo que usa la retención está hecho; falta la escala del ahorro y la estatal de la cuota) escala general y del ahorro, mínimos personales y familiares, reducción por rendimientos del trabajo, gastos deducibles, discapacidad, movilidad geográfica.
+- [x] IRPF estatal 2026: escala general y del ahorro, mínimos personales y familiares, reducción por rendimientos del trabajo, gastos deducibles, discapacidad, movilidad geográfica.
 - [x] Algoritmo de retenciones de la AEAT (2026; la regularización a mitad de año queda fuera de alcance, D-013) (art. 80–89 RIRPF y documento técnico anual): límites excluyentes de retención, tipo mínimo para temporales (2 %) y relaciones < 1 año, regularización, redondeos.
-- [ ] Escalas autonómicas de las 15 CCAA de régimen común + Ceuta y Melilla (deducción 60 %).
+- [x] Escalas y mínimos autonómicos 2026 de las 15 CCAA de régimen común + Ceuta y Melilla (deducción 60 %), con autoverificación de las cuotas acumuladas del BOE (`parametros/autonomicas-2026.ts`). Deducción por rendimientos del trabajo (DA 61.ª), tributación conjunta y obligación de declarar.
 - [~] País Vasco (Álava, Bizkaia, Gipuzkoa) y Navarra: implementar si se puede garantizar; si no, aviso claro.
 
 **2.2 Motor**
 - [x] `calcularCotizaciones()` (trabajador y empresa).
 - [x] `calcularRetencion()` reproduciendo la AEAT.
-- [~] `cuotaIRPFAnual()` (estatal + autonómica) para estimar la renta. Hecho: escalas estatales y `cuotaIntegra`. Falta: escalas y mínimos autonómicos (extractos del BOE en `docs/fuentes/boe/autonomicas/`, guía en `docs/investigacion/escalas-autonomicas.md`) y la estimación.
+- [x] `estimarRenta()` (estatal + autonómica, mínimos autonómicos, anualidades, Ceuta/Melilla, DA 61.ª, conjunta) y comparativa por comunidades en `/sueldo-neto`. Sin deducciones autonómicas (aviso visible, D-018).
 - [x] `calcularSueldoNeto()` (anual, mensual, 12/14 pagas, prorrateo).
 - [x] `calcularSueldoBruto()` (inverso, por búsqueda numérica con precisión al céntimo).
 
 **2.3 Pruebas**
 - [x] Tests unitarios: normales, límites (base mínima/máxima, salto de tramo, 0, negativos, absurdos).
 - [x] Propiedades (la monotonía admite el salto por truncar el tipo, D-015): más bruto ⇒ neto ≥; desglose suma = total; bruto→neto→bruto vuelve al origen.
-- [~] ≥ 15 casos dorados contra el simulador de retenciones de la AEAT (año 2026).
+- [x] ≥ 15 casos dorados contra el simulador de retenciones de la AEAT (año 2026): 30 contrastados; límites de edad 25/65 confirmados con los avisos R9022/R9023.
+- [ ] Casos dorados de la estimación de la renta contra Renta WEB Open (simulador oficial de la declaración), cuando esté disponible el ejercicio 2026 (abril de 2027); hoy se verifica con casos calculados a mano y el cruce con el algoritmo de retenciones.
 - [x] Cobertura ≥ 95 %.
 
 **2.4 Página**

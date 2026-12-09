@@ -86,3 +86,19 @@ Cada entrada: contexto · decisión · alternativas · por qué.
 ## D-017 · Edad en lugar de año de nacimiento (2026-12-09)
 - **Decisión:** el formulario pregunta la edad (a 31 de diciembre) y la convierte en año de nacimiento.
 - **Por qué:** es más fácil de responder; el algoritmo solo usa la edad que se cumple en el año.
+
+## D-018 · Estimación de la renta sin deducciones autonómicas (2026-12-09)
+- **Decisión:** la estimación aplica escalas y mínimos (estatales y autonómicos), las reducciones del trabajo, la
+  deducción de Ceuta y Melilla y la deducción por rendimientos del trabajo (DA 61.ª), pero NO las deducciones
+  autonómicas ni otras estatales. Se muestra un aviso visible. Se calcula la tributación individual y, si la situación
+  familiar lo permite (cónyuge sin rentas o familia monoparental), también la conjunta, y se enseña la más favorable.
+- **Por qué:** las deducciones dependen de gastos y requisitos (alquiler, guardería, nacimiento…) que la calculadora
+  de nómina no pregunta; incluirlas a medias daría falsa precisión. Las escalas y mínimos sí son seguros y explican la
+  mayor parte de la diferencia entre comunidades.
+- **Supuestos documentados:** solo rendimientos del trabajo, todos obtenidos en el territorio de residencia; en la
+  conjunta el cónyuge no tiene rentas ni se computan sus circunstancias de edad o discapacidad; la deducción por
+  rendimientos del trabajo se limita a la cuota íntegra y la cuota resultante no baja de cero.
+- **Interpretación de Illes Balears:** su art. 2 sube un 10 % solo algunos mínimos (incrementos por edad, segundo y
+  siguientes hijos, ascendientes y discapacidad); el mínimo general, el del primer hijo y el de menores de 3 años se
+  quedan en el importe estatal. Así figura en los parámetros, con la explicación en la nota de la fuente.
+

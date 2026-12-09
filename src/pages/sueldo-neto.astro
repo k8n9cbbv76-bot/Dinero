@@ -9,6 +9,7 @@ import { calcularSueldoNeto } from '@/motor/nomina/sueldo-neto';
 import { PARAMETROS_2026 as P } from '@/motor/parametros/2026';
 
 const R = P.retenciones;
+const I = P.irpf;
 const SS = P.seguridadSocial;
 const T = SS.tipos;
 const eur = (x: number) => formatearEuros(euros(x), { decimalesSiHace: true });
@@ -61,7 +62,7 @@ const preguntas = [
   {
     pregunta: '¿Por qué mi sueldo neto no depende de la comunidad autónoma?',
     respuesta:
-      'Porque la <strong>retención</strong> que te aplica la empresa cada mes se calcula con el mismo procedimiento en todo el territorio común, sin tener en cuenta la comunidad. La comunidad sí influye en el impuesto final, que se ajusta en la declaración de la renta. Hay dos excepciones: <strong>Ceuta y Melilla</strong>, con una bonificación del 60 %, y el <strong>País Vasco y Navarra</strong>, que tienen su propio IRPF.',
+      'Porque la <strong>retención</strong> que te aplica la empresa cada mes se calcula con el mismo procedimiento en todo el territorio común, sin tener en cuenta la comunidad. La comunidad sí influye en el impuesto final, que se ajusta en la declaración de la renta: debajo del resultado verás esa estimación y una tabla con lo que pagarías en cada comunidad. Hay dos excepciones: <strong>Ceuta y Melilla</strong>, con una bonificación del 60 %, y el <strong>País Vasco y Navarra</strong>, que tienen su propio IRPF.',
   },
   {
     pregunta: '¿Qué me conviene más, 12 o 14 pagas?',
@@ -74,12 +75,12 @@ const preguntas = [
       'Porque la paga extra no lleva descuento de Seguridad Social. Las cotizaciones se pagan cada mes sobre una base que ya incluye la parte proporcional de las pagas extra, así que cuando llega la paga extra solo se le resta la retención de IRPF.',
   },
   {
-    pregunta: '¿Qué es el MEI que aparece en la nómina?',
-    respuesta: `Es el <strong>Mecanismo de Equidad Intergeneracional</strong>, una cotización adicional destinada al fondo de reserva de las pensiones. En 2026 es del ${pct(T.mei.valor.trabajador + T.mei.valor.empresa)} de la base de cotización: ${pct(T.mei.valor.trabajador)} lo pagas tú y ${pct(T.mei.valor.empresa)} la empresa. Irá subiendo poco a poco hasta 2029.`,
+    pregunta: '¿Qué son el MEI y la cotización de solidaridad de la nómina?',
+    respuesta: `El <strong>Mecanismo de Equidad Intergeneracional (MEI)</strong> es una cotización adicional destinada al fondo de reserva de las pensiones: en 2026 es del ${pct(T.mei.valor.trabajador + T.mei.valor.empresa)} de la base de cotización (${pct(T.mei.valor.trabajador)} lo pagas tú y ${pct(T.mei.valor.empresa)} la empresa) e irá subiendo hasta 2029. La <strong>cotización de solidaridad</strong> solo la paga quien cobra más de la base máxima (${eur(SS.baseMaximaMensual.valor)} al mes en 2026), por la parte que la supera, repartida entre empresa y trabajador como las contingencias comunes.`,
   },
   {
-    pregunta: '¿Qué es la cotización de solidaridad?',
-    respuesta: `Desde 2025, quien cobra más de la base máxima de cotización (${eur(SS.baseMaximaMensual.valor)} al mes en 2026) paga una cotización adicional por la parte que la supera. Se reparte entre la empresa y el trabajador en la misma proporción que las contingencias comunes. Si tu sueldo no supera la base máxima, no te afecta.`,
+    pregunta: '¿Me saldrá la declaración de la renta a pagar o a devolver?',
+    respuesta: `Depende de tu comunidad y de tu situación. La retención se calcula con una escala única, pero en la declaración se aplica la escala estatal más la de tu comunidad (y sus mínimos), y se descuenta lo ya retenido. Además, en 2026 quienes cobran hasta ${eur(I.deduccionRendimientosTrabajo.valor.limiteInferior)} brutos tienen una deducción de hasta ${eur(I.deduccionRendimientosTrabajo.valor.importeMaximo)}, que baja hasta desaparecer en ${eur(I.deduccionRendimientosTrabajo.valor.limiteSuperior)}. Con un solo pagador y no más de ${eur(I.limiteDeclararUnPagador.valor)} de sueldo no estás obligado a declarar; si te sale a devolver, te conviene hacerlo. La calculadora te da una estimación sin deducciones autonómicas.`,
   },
   {
     pregunta: '¿Tener hijos cambia lo que cobro cada mes?',
@@ -111,6 +112,7 @@ const pasos = [
   'Aplica los tipos de cotización del trabajador (contingencias comunes, desempleo, formación profesional y MEI) para obtener la Seguridad Social mensual.',
   'Calcula el tipo de retención de IRPF con el algoritmo de la Agencia Tributaria, según tu sueldo y tu situación personal y familiar.',
   'Resta a cada paga la Seguridad Social y la retención de IRPF para obtener el neto.',
+  'Estima la declaración de la renta: aplica la escala estatal y la de tu comunidad a tu base liquidable y resta las retenciones.',
 ];
 ---
 
@@ -141,6 +143,10 @@ const pasos = [
     {
       texto: 'Ley 35/2006, del Impuesto sobre la Renta de las Personas Físicas',
       url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764',
+    },
+    {
+      texto: 'Escalas y mínimos autonómicos del IRPF: normas de cada comunidad (lista completa en Fuentes)',
+      url: '/fuentes',
     },
     {
       texto: 'Reglamento del IRPF (RD 439/2007), arts. 80 a 89',

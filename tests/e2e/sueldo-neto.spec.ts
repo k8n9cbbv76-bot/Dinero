@@ -57,3 +57,26 @@ test.describe('Sueldo bruto a neto', () => {
     await expect(barra).not.toHaveClass(/es-visible/);
   });
 });
+
+test.describe('Sueldo neto · estimación de la renta', () => {
+  test('estima la declaración y compara comunidades', async ({ page }) => {
+    await page.goto('/sueldo-neto?bruto=30000&ccaa=madrid&familia=2');
+    const renta = page.locator('.renta');
+    await expect(renta.locator('.renta__cifra')).toHaveText('1.273,22 €');
+    await expect(renta).toContainText('Te saldría a devolver');
+    await expect(renta).toContainText('tributación conjunta');
+    await renta.getByText('¿Y en otras comunidades?').click();
+    await expect(renta.locator('.renta__comparativa tbody tr')).toHaveCount(17);
+    await expect(renta.locator('.tabla__fila--destacada')).toContainText('Comunidad de Madrid');
+  });
+
+  test('cambiar de comunidad cambia la estimación pero no la nómina', async ({ page }) => {
+    await page.goto('/sueldo-neto?bruto=40000&ccaa=madrid');
+    await expect(page.locator('.renta__cifra')).toBeVisible();
+    const neto = await cifra(page).innerText();
+    const antes = await page.locator('.renta__cifra').innerText();
+    await page.getByLabel('Dónde vives').selectOption('cataluna');
+    await expect(page.locator('.renta__cifra')).not.toHaveText(antes);
+    await expect(cifra(page)).toHaveText(neto);
+  });
+});

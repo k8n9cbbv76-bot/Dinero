@@ -37,8 +37,16 @@ Fuente preferente: **texto consolidado en el BOE** de la norma autonómica de tr
   escala se ha copiado bien (como se hace con la estatal en `tests/unit/irpf/cuota.test.ts`).
 - Extracción automática de artículos: `python3 -I scripts/investigacion/extraer_autonomicas.py <carpeta de salida>`.
 
-## Estado de la extracción (2026-12-09)
-Extractos en `docs/fuentes/boe/autonomicas/`. Encontrados la escala (y, en su caso, los mínimos propios) de Aragón,
-Asturias, Baleares, Cantabria, Castilla y León, Cataluña, Comunitat Valenciana, Extremadura, Galicia, Madrid y Murcia.
-Falta localizar la escala de Andalucía, Canarias, Castilla-La Mancha y La Rioja (están más allá de los 25 primeros
-artículos o con otro título): ampliar la búsqueda.
+## Estado (2026-12-09): COMPLETADO
+Todas las escalas y mínimos están en `src/motor/parametros/autonomicas-2026.ts`, con su norma y artículo. Extractos
+en `docs/fuentes/boe/autonomicas/`. Se ha comprobado con la relación de «referencias posteriores» del BOE
+(`/datosabiertos/api/legislacion-consolidada/id/<ID>/analisis`) que ninguna ley de 2025-2026 pendiente de consolidar
+toca la escala o los mínimos (Aragón y Castilla y León no tienen modificaciones posteriores; las de Murcia, Cantabria,
+La Rioja, Madrid, Galicia y Andalucía afectan a otros artículos).
+
+Novedades relevantes para 2026: Asturias (Ley 3/2025: nueva escala y mínimos propios), Extremadura (Ley 2/2026: nueva
+escala con efectos 1-1-2026) y Comunitat Valenciana (Ley 5/2026: escala rebajada en 2026 y otra más baja en 2027).
+Ceuta y Melilla aplican la escala del art. 65 LIRPF (DA 32.ª LIRPF).
+
+Para 2027: revisar en enero las leyes de medidas/presupuestos autonómicas de diciembre de 2026 y la nueva escala
+valenciana ya aprobada.

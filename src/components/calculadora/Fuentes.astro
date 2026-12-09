@@ -37,10 +37,14 @@ const fechaLegible = new Date(`${ultimaRevision}T12:00:00Z`).toLocaleDateString(
       <ul>
         {normativa.map((f) => (
           <li>
-            <a href={f.url} rel="noopener" target="_blank">
-              {f.texto}
-              <span class="solo-lector"> (se abre en una pestaña nueva)</span>
-            </a>
+            {f.url.startsWith('/') ? (
+              <a href={f.url}>{f.texto}</a>
+            ) : (
+              <a href={f.url} rel="noopener" target="_blank">
+                {f.texto}
+                <span class="solo-lector"> (se abre en una pestaña nueva)</span>
+              </a>
+            )}
           </li>
         ))}
       </ul>

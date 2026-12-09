@@ -2,6 +2,20 @@
 
 Formato: fecha · qué cambió. Lo más reciente arriba.
 
+## 2026-12-09 · Fase 2 (estimación de la renta por comunidades)
+- Escalas y mínimos autonómicos del IRPF 2026 de las 15 comunidades de régimen común, Ceuta y Melilla, tomados del
+  texto consolidado de cada norma en el BOE. Un test comprueba que cada escala reproduce las cuotas acumuladas que
+  publica la norma y que los mínimos respetan el margen del ±10 % de la Ley 22/2009.
+- Motor `estimarRenta`: rendimiento neto, reducción del art. 20, base liquidable, cuota estatal y autonómica, anualidades
+  por alimentos, deducción del 60 % de Ceuta y Melilla, nueva deducción por rendimientos del trabajo 2026 (hasta
+  590,89 €, DA 61.ª), tributación conjunta y obligación de declarar.
+- `/sueldo-neto` muestra si la declaración saldría a pagar o a devolver, el desglose y una tabla con el impuesto en cada
+  comunidad. Nueva pregunta frecuente sobre la renta.
+- Casos dorados de retenciones: 30 contrastados con el simulador de la AEAT; capturas de los avisos oficiales que
+  confirman los límites de edad (ascendientes de 65 años, hijos de 25).
+- Corregido: el cálculo neto a bruto podía devolver unos céntimos de más por el redondeo mensual de la Seguridad
+  Social (encontrado por las pruebas de propiedades).
+
 ## 2026-12-09 · Fase 2 (motor de nómina y calculadoras 1 a 3)
 - Parámetros 2026 con fuente: Seguridad Social (bases, tipos, MEI, solidaridad), SMI, IPREM y todas las constantes
   del algoritmo de retenciones de la AEAT; umbrales de 1.500 € (cónyuge) y 8.000 € (familiares a cargo) del BOE.

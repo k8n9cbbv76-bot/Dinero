@@ -9,11 +9,13 @@ import { formatearEuros, formatearPorcentaje } from '@/motor/comun/formato';
 import { calcularSueldoNeto, type ResultadoSueldoNeto } from '@/motor/nomina/sueldo-neto';
 import { PARAMETROS_2026 } from '@/motor/parametros/2026';
 import { BarraResultado } from '../ui/BarraResultado';
+import type { CodigoTerritorio } from '@/motor/comun/territorios';
 import { CampoNumero } from '../ui/CampoNumero';
 import { GraficoDonut } from '../ui/GraficoDonut';
 import { Desglose, Resultado, type LineaDesglose } from '../ui/Resultado';
 import { useEstadoUrl } from '../ui/useEstadoUrl';
 import { FormularioNomina, type CambiarComunes } from './FormularioNomina';
+import { EstimacionRenta } from './EstimacionRenta';
 import { textoAviso, textoNoCalculable } from './textos';
 
 const PAR = PARAMETROS_2026;
@@ -213,6 +215,14 @@ export default function SueldoNeto() {
               </table>
             </div>
           </details>
+          {traduccion.ok && (
+            <EstimacionRenta
+              par={PAR}
+              entrada={traduccion.entrada}
+              nomina={r}
+              codigo={s.ccaa as CodigoTerritorio}
+            />
+          )}
           <ComoSeHaCalculado r={r} />
         </section>
       )}
@@ -281,9 +291,9 @@ function ComoSeHaCalculado({ r }: { r: ResultadoSueldoNeto }) {
         </li>
       </ol>
       <p>
-        La retención es un adelanto del IRPF. Cuando hagas la declaración de la renta, el impuesto real
-        dependerá de tu comunidad autónoma y de tus otros ingresos y deducciones: puede salirte a pagar o a
-        devolver.
+        La retención es un adelanto del IRPF. En la declaración de la renta el impuesto real depende de tu
+        comunidad autónoma y de tus otros ingresos y deducciones: más arriba tienes la estimación con tus
+        datos.
       </p>
     </div>
   );

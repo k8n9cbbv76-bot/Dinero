@@ -587,3 +587,44 @@
 .con-consulta .pagas:not([data-listo]) {
   visibility: hidden;
 }
+
+/* ---------- Estimación de la renta ---------- */
+.renta {
+  margin-top: var(--esp-6);
+  display: grid;
+  gap: var(--esp-4);
+}
+.renta h2 {
+  margin-bottom: 0;
+}
+.renta__resultado {
+  padding: var(--esp-5);
+  display: grid;
+  gap: var(--esp-2);
+}
+.renta__cifra {
+  margin: 0;
+  font-family: var(--f-titulos);
+  font-size: var(--t-resultado);
+  font-weight: var(--peso-titulos);
+  letter-spacing: var(--espaciado-titulos);
+  line-height: 1.1;
+  color: var(--c-texto);
+}
+.renta__resultado--devolver .renta__cifra {
+  color: var(--c-resultado);
+}
+.renta__comparativa summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: var(--esp-2) 0;
+}
+.tabla__fila--destacada th,
+.tabla__fila--destacada td {
+  background: var(--c-resultado-suave);
+  font-weight: 700;
+}
+.nota {
+  font-size: var(--t-sm);
+  color: var(--c-texto-suave);
+}
