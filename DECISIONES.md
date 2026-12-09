@@ -30,3 +30,30 @@ Cada entrada: contexto · decisión · alternativas · por qué.
 - **Decisión:** la calculadora de sueldo neto mostrará el neto en nómina (escala de retenciones estatal única, art. 85
   RIRPF) y, aparte, una estimación del resultado de la renta según la comunidad autónoma.
 - **Por qué:** la retención no depende de la comunidad (salvo forales, Ceuta y Melilla), pero el impuesto final sí.
+
+## D-007 · Dirección visual provisional A (2026-12-09)
+- **Decisión:** mientras el propietario elige (D2), se usa la dirección A «Banca serena». Las tres están implementadas
+  como variables CSS: cambiar es modificar el atributo `data-estilo` en `src/layouts/Base.astro`.
+
+## D-008 · Tipografías autoalojadas solo con el subconjunto latino (2026-12-09)
+- **Decisión:** Inter (y Source Serif 4 / Plus Jakarta Sans para B y C) servidas desde `/tipografias`, solo latín
+  (~50 KB), con `font-display: swap` y precarga de la principal.
+- **Por qué:** sin peticiones a Google Fonts (privacidad, RGPD y velocidad).
+
+## D-009 · Formato de números propio en lugar de Intl (2026-12-09)
+- **Decisión:** `formatearNumero` agrupa miles a mano.
+- **Por qué:** `Intl` en es-ES no agrupa números de 4 cifras («1234 €») y varía entre navegadores; el encargo pide
+  «1.234,56 €» siempre.
+
+## D-010 · Interpretación de lo que escribe el usuario (2026-12-09)
+- **Decisión:** «1.234» = mil doscientos treinta y cuatro (punto de miles); «12.5» = doce y medio (un punto sin
+  grupo de 3 cifras = decimal); con coma, la coma es el decimal.
+- **Por qué:** es lo natural en España y tolera a quien escribe con punto decimal.
+
+## D-011 · URLs sin barra final y archivos `.html` planos (2026-12-09)
+- **Decisión:** `build.format: 'file'` y `trailingSlash: 'never'` → `/sueldo-neto`. Cloudflare Pages sirve
+  `sueldo-neto.html` en `/sueldo-neto` automáticamente.
+
+## D-012 · Gráficos en SVG propio, sin librerías (2026-12-09)
+- **Decisión:** los gráficos (donut, barras, líneas) se dibujan con SVG a mano en componentes Preact.
+- **Por qué:** las librerías de gráficos pesan 50–200 KB; un SVG propio pesa ~1 KB y es totalmente accesible.

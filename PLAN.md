@@ -3,7 +3,7 @@
 > Documento vivo. Se actualiza al terminar cada tarea.
 > Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (necesita al propietario)
 >
-> **Estado actual:** Fase 0 — esperando aprobación del plan.
+> **Estado actual:** Fase 1 terminada (salvo pasos que dependen del propietario: D1, D2, D3, D5). Siguiente: Fase 2.
 > **Última actualización:** 2026-12-09
 
 ---
@@ -109,7 +109,7 @@
 ### FASE 0 — Plan maestro
 - [x] Leer el encargo completo.
 - [x] Redactar `PLAN.md`.
-- [ ] **Aprobación del propietario.** ← punto de espera único
+- [x] **Aprobación del propietario.** (2026-12-09)
 
 **DoD:** plan aprobado.
 
@@ -117,32 +117,33 @@
 
 ### FASE 1 — Cimientos: arquitectura, diseño base, legales y despliegue
 **1.1 Proyecto y calidad**
-- [ ] Crear `CLAUDE.md`, `CHANGELOG.md`, `DECISIONES.md`, `VERIFICAR.md`.
-- [ ] Inicializar Astro + TypeScript estricto + Preact.
-- [ ] Linter (ESLint) y formateador (Prettier).
-- [ ] Vitest con informe de cobertura (umbral 95 % en `/src/motor`) + fast-check.
-- [ ] Playwright con perfiles móvil (360 px) y escritorio.
-- [ ] GitHub Actions: tipos, linter, tests unitarios, e2e, enlaces rotos, Lighthouse CI.
+- [x] Crear `CLAUDE.md`, `CHANGELOG.md`, `DECISIONES.md`, `VERIFICAR.md`.
+- [x] Inicializar Astro + TypeScript estricto + Preact.
+- [x] Linter (ESLint) y formateador (Prettier).
+- [x] Vitest con informe de cobertura (umbral 95 % en `/src/motor` y `/src/lib`) + fast-check.
+- [x] Playwright con perfiles móvil (360 px) y escritorio + comprobación de accesibilidad con axe.
+- [x] GitHub Actions: tipos, linter, formato, tests unitarios, e2e, enlaces rotos, Lighthouse CI.
 
 **1.2 Utilidades base del motor**
-- [ ] Módulo de dinero: operaciones en céntimos, reglas de redondeo, formato español (1.234,56 €).
-- [ ] Módulo de fechas: días naturales/hábiles, antigüedad en años/meses/días, años bisiestos.
-- [ ] Tipo `Parametro<T>` con valor + fuente + fecha de consulta (obligatorio, el compilador lo exige).
-- [ ] Utilidad de estado en URL (leer/escribir query string con validación).
+- [x] Módulo de dinero: operaciones en céntimos, reglas de redondeo, formato español (1.234,56 €).
+- [x] Módulo de fechas: días naturales, antigüedad en años/meses/días, años bisiestos. (Días hábiles con festivos → fase 6.)
+- [x] Tipo `Parametro<T>` con valor + fuente + fecha de consulta (obligatorio, el compilador lo exige).
+- [x] Utilidad de estado en URL (leer/escribir query string con validación).
 
 **1.3 Diseño**
-- [ ] 3 direcciones visuales como página de muestra (misma calculadora con 3 estilos) → **D2**.
-- [ ] Sistema de diseño elegido: colores (claro/oscuro, contraste AA), tipografía autoalojada, espaciados, componentes (campo numérico, selector, interruptor, ayuda (i), tarjeta de resultado, tabla, aviso).
-- [ ] Plantilla de página de calculadora con las 11 secciones del encargo.
-- [ ] Cabecera, pie, migas de pan, buscador global (atajo `/` o `Ctrl+K`), página 404 útil.
+- [x] 3 direcciones visuales como página de muestra (`/muestras-diseno/a|b|c`) → **D2 pendiente** (se usa la A mientras tanto).
+- [x] Sistema de diseño: colores (claro/oscuro, contraste AA), tipografía autoalojada, espaciados, componentes (campo numérico, selector, segmentado, interruptor, ayuda (i), resultado, desglose, gráfico donut con tabla, aviso).
+- [x] Plantilla de página de calculadora con las 11 secciones del encargo (`src/layouts/Calculadora.astro`; comparar escenarios en fase 9).
+- [x] Cabecera, pie, migas de pan, buscador global (atajo `/` o `Ctrl+K`), página 404 útil, modo claro/oscuro.
 
 **1.4 Legal**
-- [ ] Aviso legal (LSSI), Política de privacidad (RGPD), Política de cookies, Descargo de responsabilidad. Datos del titular como `[PENDIENTE]` → **D3**.
+- [x] Aviso legal (LSSI), Política de privacidad (RGPD), Política de cookies, Descargo de responsabilidad. Datos del titular como `[PENDIENTE]` → **D3 pendiente** (`src/config/titular.ts`).
+- [x] Versiones iniciales de Metodología, Fuentes (generada desde los parámetros), Política de correcciones y Sobre nosotros (se amplían en la fase 7).
 
 **1.5 Despliegue**
-- [ ] Propuesta de 10 nombres/dominios → **D1**.
-- [ ] Guía paso a paso para conectar Cloudflare Pages → **D5**.
-- [ ] `robots.txt` y `sitemap.xml` básicos.
+- [x] Propuesta de 10 nombres/dominios en `DESPLIEGUE.md` → **D1 pendiente**.
+- [x] Guía paso a paso para conectar Cloudflare Pages (`DESPLIEGUE.md`) → **D5 pendiente**.
+- [x] `robots.txt` (generado), `sitemap-index.xml`, cabeceras `_headers`, imagen Open Graph por defecto.
 
 **DoD fase 1:** el sitio compila sin errores de tipos ni linter; la CI pasa en verde; hay una página de inicio, una plantilla de calculadora vacía y las páginas legales; Lighthouse ≥ 95 en móvil en esas páginas; despliegue funcionando (o guía entregada si faltan tus cuentas).
 
@@ -176,6 +177,7 @@
 - [ ] Ejemplos resueltos, 8–12 FAQ, fuentes, fecha de revisión, relacionadas, aviso.
 - [ ] Copiar enlace, imprimir/PDF (hoja de estilos de impresión).
 - [ ] SEO: título, descripción, canónica, JSON-LD (WebApplication, FAQPage, BreadcrumbList, HowTo), imagen Open Graph.
+- [ ] En móvil, barra fija con el resultado resumido (el resultado queda lejos del formulario en 360 px).
 - [ ] Página "Sueldo bruto a neto" y "Neto a bruto" y "Retención IRPF" (calculadoras 1, 2 y 3).
 - [ ] E2E Playwright móvil y escritorio.
 
@@ -297,4 +299,4 @@ Cada vuelta se registra en `CHANGELOG.md`:
 ## 8. Registro de sesiones
 | Fecha | Sesión | Resumen |
 |---|---|---|
-| 2026-12-09 | 1 | Lectura del encargo y redacción del plan maestro. |
+| 2026-12-09 | 1 | Plan maestro aprobado. Fase 1 completa: proyecto, motor base, diseño, legales, CI, guía de despliegue. Lighthouse 100/100/100/100 en móvil. |
