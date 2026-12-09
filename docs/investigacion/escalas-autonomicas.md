@@ -36,3 +36,9 @@ Fuente preferente: **texto consolidado en el BOE** de la norma autonómica de tr
 - Las tablas del BOE incluyen la «cuota íntegra» acumulada de cada tramo: sirve para comprobar automáticamente que la
   escala se ha copiado bien (como se hace con la estatal en `tests/unit/irpf/cuota.test.ts`).
 - Extracción automática de artículos: `python3 -I scripts/investigacion/extraer_autonomicas.py <carpeta de salida>`.
+
+## Estado de la extracción (2026-12-09)
+Extractos en `docs/fuentes/boe/autonomicas/`. Encontrados la escala (y, en su caso, los mínimos propios) de Aragón,
+Asturias, Baleares, Cantabria, Castilla y León, Cataluña, Comunitat Valenciana, Extremadura, Galicia, Madrid y Murcia.
+Falta localizar la escala de Andalucía, Canarias, Castilla-La Mancha y La Rioja (están más allá de los 25 primeros
+artículos o con otro título): ampliar la búsqueda.
