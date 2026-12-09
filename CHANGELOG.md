@@ -2,6 +2,22 @@
 
 Formato: fecha · qué cambió. Lo más reciente arriba.
 
+## 2026-12-09 · Fase 2 (motor de nómina y calculadoras 1 a 3)
+- Parámetros 2026 con fuente: Seguridad Social (bases, tipos, MEI, solidaridad), SMI, IPREM y todas las constantes
+  del algoritmo de retenciones de la AEAT; umbrales de 1.500 € (cónyuge) y 8.000 € (familiares a cargo) del BOE.
+- Motor: cotizaciones (trabajador y empresa), retención de IRPF (algoritmo oficial AEAT 2026), sueldo bruto a neto
+  (12/14 pagas, prorrateo, avisos) y neto a bruto (bisección al céntimo).
+- **Casos dorados:** el motor coincide al céntimo con el simulador oficial de retenciones de la AEAT en todos los casos
+  consultados (`tests/casos-dorados/retenciones-2026.json`).
+- Páginas publicadas: `/sueldo-neto`, `/sueldo-bruto` y `/retencion-irpf`, con formulario completo (hijos,
+  ascendientes, discapacidad, contrato, movilidad, pensiones), resultado, desglose, donut, paso a paso con los números
+  del usuario, ejemplos calculados con el motor, 8–12 preguntas frecuentes, fuentes y normativa.
+- Estado en la URL; barra fija con el resultado en móvil; aviso claro (sin cifra) para País Vasco y Navarra.
+- Imágenes Open Graph por calculadora (`npm run og`). Lighthouse 100/100/100/100 en las nuevas páginas.
+- Corregido: la compresión HTML de Astro pegaba palabras y enlaces («nuestra<a>»); se desactiva.
+- Corregido: al abrir un enlace compartido se veía un instante el ejemplo por defecto; ahora el resultado espera a
+  leer la URL.
+
 ## 2026-12-09 · Fase 1 (cimientos)
 - Plan maestro (`PLAN.md`) aprobado.
 - Proyecto Astro 7 + TypeScript estricto (`strictest`) + Preact, ESLint, Prettier.

@@ -57,3 +57,30 @@ Cada entrada: contexto · decisión · alternativas · por qué.
 ## D-012 · Gráficos en SVG propio, sin librerías (2026-12-09)
 - **Decisión:** los gráficos (donut, barras, líneas) se dibujan con SVG a mano en componentes Preact.
 - **Por qué:** las librerías de gráficos pesan 50–200 KB; un SVG propio pesa ~1 KB y es totalmente accesible.
+
+## D-013 · Retención sin regularización y ascendientes desde los 65 años (2026-12-09)
+- **Decisión:** se calcula el tipo de retención del año completo (cálculo inicial); la regularización a mitad de año
+  (art. 87 RIRPF) queda fuera de alcance y se explica en las preguntas frecuentes. Un ascendiente computa si tiene
+  65 años o más (o discapacidad), como dice el art. 59 LIRPF, aunque el texto del algoritmo diga «edad < 64».
+- **Por qué:** la regularización depende de lo cobrado y retenido en meses anteriores, datos que la persona no suele
+  tener a mano; y la ley prevalece sobre una errata del documento técnico (se contrasta con el simulador en los casos dorados 29 y 30).
+
+## D-014 · Casos dorados automatizados contra el simulador de la AEAT (2026-12-09)
+- **Decisión:** un script con navegador rellena el simulador oficial de retenciones (versión 1-ene a 9-sep de 2026,
+  idéntica a la posterior salvo La Palma) y guarda lo que devuelve; el test compara tipo, importe, base y mínimo.
+- **Por qué:** es la forma más fiable de garantizar la exactitud y se puede repetir cada año.
+
+## D-015 · Neto a bruto por bisección (2026-12-09)
+- **Decisión:** el bruto se busca probando valores (bisección) con el motor directo, hasta el céntimo.
+- **Por qué:** no hay fórmula cerrada. Además, el tipo de retención se trunca a dos decimales, así que el neto no es
+  perfectamente creciente (puede bajar unos euros al saltar una centésima): se devuelve el bruto más bajo que alcanza
+  el neto pedido.
+
+## D-016 · Sin compresión de HTML (2026-12-09)
+- **Decisión:** `compressHTML: false` en `astro.config.mjs`.
+- **Por qué:** Astro 7 eliminaba el espacio entre una línea de texto y un enlace en la línea siguiente. El coste es de
+  pocos bytes (los servidores comprimen con gzip/brotli igualmente).
+
+## D-017 · Edad en lugar de año de nacimiento (2026-12-09)
+- **Decisión:** el formulario pregunta la edad (a 31 de diciembre) y la convierte en año de nacimiento.
+- **Por qué:** es más fácil de responder; el algoritmo solo usa la edad que se cumple en el año.
