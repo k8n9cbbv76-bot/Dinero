@@ -8,7 +8,8 @@
  * Detalle importante: el neto NO es siempre creciente con el bruto. El tipo de retención se TRUNCA a dos decimales y,
  * cuando salta una centésima (p. ej. de 16,41 % a 16,42 %), el neto puede bajar unos euros aunque el bruto suba unos
  * céntimos. Por eso, tras una primera bisección, se revisan las «zonas» de tipo constante inmediatamente inferiores
- * (dentro de cada zona el neto sí crece con el bruto) por si alguna alcanza el objetivo con menos bruto.
+ * por si alguna alcanza el objetivo con menos bruto. Dentro de una zona el neto crece con el bruto salvo por el
+ * redondeo mensual de la Seguridad Social (unos céntimos), que se resuelve con una revisión fina final.
  */
 import { centimos, type Centimos } from '../comun/dinero';
 import type { Parametros2026 } from '../parametros/2026';
@@ -31,6 +32,9 @@ export interface ResultadoSueldoBruto {
 
 /** Bruto anual máximo que se busca (10 millones de euros). */
 export const BRUTO_MAXIMO: Centimos = centimos(1_000_000_000);
+
+/** Céntimos que se revisan uno a uno por debajo del resultado de la bisección. */
+const VENTANA_FINA = 200;
 
 export function calcularSueldoBruto(par: Parametros2026, e: EntradaSueldoBruto): ResultadoSueldoBruto {
   if (!(e.neto > 0)) throw new RangeError('El neto deseado debe ser mayor que cero');
@@ -64,6 +68,10 @@ export function calcularSueldoBruto(par: Parametros2026, e: EntradaSueldoBruto):
     if (inicioZona - 1 <= minimo || !alcanza(inicioZona - 1)) break;
     alto = inicioZona - 1;
   }
+  // Revisión fina: la cuota mensual de Seguridad Social se redondea al céntimo y se multiplica por 12, así que subir
+  // el bruto 1 céntimo puede restar hasta ~12 céntimos de neto. Se mira justo por debajo por si un bruto menor ya
+  // alcanzaba el objetivo.
+  for (let b = alto - 1; b > Math.max(minimo, alto - VENTANA_FINA); b--) if (alcanza(b)) alto = b;
   const brutoAnual = centimos(alto);
   return { brutoAnual, detalle: calcular(brutoAnual) };
 }

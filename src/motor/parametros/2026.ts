@@ -4,6 +4,7 @@
  * Cada cifra lleva su fuente oficial y la fecha de consulta. Los importes están en euros (con decimales, tal como
  * los publica la fuente); el motor los convierte a céntimos cuando opera con dinero.
  */
+import { MINIMOS_ESTATALES_2026, TARIFAS_AUTONOMICAS_2026 } from './autonomicas-2026';
 import { p } from './fuentes';
 
 const CONSULTA = '2026-12-09';
@@ -141,6 +142,40 @@ export const PARAMETROS_2026 = {
       ] as const,
       LIRPF('art. 76 · escala autonómica del ahorro'),
     ),
+
+    /** Mínimos personales y familiares estatales (arts. 57 a 60 LIRPF). */
+    minimosEstatales: MINIMOS_ESTATALES_2026,
+    /** Escalas y mínimos autonómicos (régimen común, Ceuta y Melilla). */
+    autonomicas: TARIFAS_AUTONOMICAS_2026,
+
+    /** Anualidades por alimentos a los hijos: incremento del mínimo al aplicar la escala por separado. */
+    incrementoMinimoAnualidades: p(1980, LIRPF('arts. 64 y 75')),
+
+    /** Tributación conjunta: reducción de la base imponible (art. 84.2.3.º y 4.º LIRPF). */
+    reduccionConjuntaMatrimonio: p(3400, LIRPF('art. 84.2.3.º')),
+    reduccionConjuntaMonoparental: p(2150, LIRPF('art. 84.2.4.º')),
+
+    /** Deducción por rentas obtenidas en Ceuta o Melilla: % de la suma de cuotas íntegras (art. 68.4 LIRPF). */
+    deduccionCeutaMelillaPorcentaje: p(60, LIRPF('art. 68.4')),
+
+    /**
+     * Deducción por obtención de rendimientos del trabajo (DA 61.ª LIRPF, redacción del RDL 5/2026 con efectos
+     * 1-1-2026): importe máximo hasta el límite inferior y reducción de 0,2 € por cada euro que lo supere.
+     */
+    deduccionRendimientosTrabajo: p(
+      {
+        importeMaximo: 590.89,
+        limiteInferior: 17094,
+        limiteSuperior: 20048.45,
+        coeficiente: 0.2,
+        otrasRentasMaximas: 6500,
+      },
+      LIRPF('disposición adicional 61.ª (RDL 5/2026, art. 28)'),
+    ),
+
+    /** Límites de la obligación de declarar con solo rendimientos del trabajo (art. 96.2.a y 96.3 LIRPF). */
+    limiteDeclararUnPagador: p(22000, LIRPF('art. 96.2.a')),
+    limiteDeclararVariosPagadores: p(15876, LIRPF('art. 96.3')),
   },
 
   /** Retenciones de IRPF sobre rendimientos del trabajo (algoritmo oficial de la AEAT). */

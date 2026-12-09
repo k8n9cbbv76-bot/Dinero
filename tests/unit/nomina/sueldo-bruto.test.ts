@@ -72,4 +72,26 @@ describe('calcularSueldoBruto', () => {
       { numRuns: 60 },
     );
   });
+
+  it('regresión: el redondeo mensual de la Seguridad Social no hace devolver un bruto mayor del necesario', () => {
+    // Contraejemplo hallado por fast-check: con 52.113,72 € el inverso devolvía 52.113,84 €.
+    const e: Omit<EntradaSueldoNeto, 'brutoAnual'> = {
+      ...base,
+      contrato: 'temporal-corto',
+      grupo: 1,
+      añoNacimiento: 1962,
+      situacionFamiliar: 2,
+      discapacidad: 'desde65',
+      movilidadGeografica: true,
+      descendientes: [2002, 2002, 2002].map((a) => ({
+        añoNacimiento: a,
+        porEntero: true,
+        discapacidad: 'no' as const,
+      })),
+    };
+    const directo = calcularSueldoNeto(P, { ...e, brutoAnual: centimos(5211372) });
+    const r = calcularSueldoBruto(P, { ...e, neto: directo.netoAnual, objetivo: 'anual' });
+    expect(r.brutoAnual).toBeLessThanOrEqual(5211372);
+    expect(r.detalle.netoAnual).toBeGreaterThanOrEqual(directo.netoAnual);
+  });
 });
