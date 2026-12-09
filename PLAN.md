@@ -3,7 +3,7 @@
 > Documento vivo. Se actualiza al terminar cada tarea.
 > Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (necesita al propietario)
 >
-> **Estado actual:** Fase 2 en curso: sueldo neto y neto→bruto publicados; casos dorados AEAT en marcha; faltan retención IRPF, estimación de la renta por comunidades y parámetros 2025.
+> **Estado actual:** Fase 2 en curso: sueldo neto, neto→bruto y retención IRPF publicados, con casos dorados AEAT en verde. Siguiente: estimación de la renta por comunidades (escalas autonómicas) y parámetros 2025.
 > **Última actualización:** 2026-12-09
 
 ---
@@ -160,13 +160,13 @@
 **2.2 Motor**
 - [x] `calcularCotizaciones()` (trabajador y empresa).
 - [x] `calcularRetencion()` reproduciendo la AEAT.
-- [ ] `cuotaIRPFAnual()` (estatal + autonómica) para estimar la renta.
+- [~] `cuotaIRPFAnual()` (estatal + autonómica) para estimar la renta. Hecho: escalas estatales y `cuotaIntegra`. Falta: escalas y mínimos autonómicos (extractos del BOE en `docs/fuentes/boe/autonomicas/`, guía en `docs/investigacion/escalas-autonomicas.md`) y la estimación.
 - [x] `calcularSueldoNeto()` (anual, mensual, 12/14 pagas, prorrateo).
 - [x] `calcularSueldoBruto()` (inverso, por búsqueda numérica con precisión al céntimo).
 
 **2.3 Pruebas**
 - [x] Tests unitarios: normales, límites (base mínima/máxima, salto de tramo, 0, negativos, absurdos).
-- [~] Propiedades (falta bruto→neto→bruto como propiedad de ida y vuelta): más bruto ⇒ neto ≥; desglose suma = total; bruto→neto→bruto vuelve al origen.
+- [x] Propiedades (la monotonía admite el salto por truncar el tipo, D-015): más bruto ⇒ neto ≥; desglose suma = total; bruto→neto→bruto vuelve al origen.
 - [~] ≥ 15 casos dorados contra el simulador de retenciones de la AEAT (año 2026).
 - [x] Cobertura ≥ 95 %.
 
@@ -176,9 +176,9 @@
 - [x] "Cómo se calcula" dinámico con los números del usuario.
 - [x] Ejemplos resueltos, 8–12 FAQ, fuentes, fecha de revisión, relacionadas, aviso.
 - [x] Copiar enlace, imprimir/PDF (hoja de estilos de impresión).
-- [~] (falta la imagen Open Graph propia) SEO: título, descripción, canónica, JSON-LD (WebApplication, FAQPage, BreadcrumbList, HowTo), imagen Open Graph.
+- [x] SEO: título, descripción, canónica, JSON-LD (WebApplication, FAQPage, BreadcrumbList, HowTo), imagen Open Graph.
 - [x] En móvil, barra fija con el resultado resumido (el resultado queda lejos del formulario en 360 px).
-- [~] (bruto→neto y neto→bruto hechas; falta Retención IRPF) Página "Sueldo bruto a neto" y "Neto a bruto" y "Retención IRPF" (calculadoras 1, 2 y 3).
+- [x] Página "Sueldo bruto a neto" y "Neto a bruto" y "Retención IRPF" (calculadoras 1, 2 y 3).
 - [x] E2E Playwright móvil y escritorio.
 
 **DoD fase 2:** todos los parámetros con fuente (o en `VERIFICAR.md` y avisado); ≥ 15 casos dorados contrastados en verde; cobertura ≥ 95 %; Lighthouse ≥ 95; plantilla documentada en `CLAUDE.md` para reutilizar en el resto.
