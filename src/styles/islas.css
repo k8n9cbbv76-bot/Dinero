@@ -581,3 +581,9 @@
     display: none;
   }
 }
+
+/* Cálculo compartido por URL: no enseñar el ejemplo por defecto mientras se lee la URL. */
+.con-consulta .calc__resultado:not([data-listo]),
+.con-consulta .pagas:not([data-listo]) {
+  visibility: hidden;
+}

@@ -8,10 +8,13 @@ import { escribirEstado, estadoPorDefecto, leerEstado, type Esquema, type Estado
 export function useEstadoUrl<E extends Esquema>(esquema: E) {
   const [estado, setEstado] = useState<Estado<E>>(() => estadoPorDefecto(esquema));
   const leido = useRef(false);
+  /** Ya se ha leído la URL (hasta entonces el estado es el de ejemplo pintado en el servidor). */
+  const [listo, setListo] = useState(false);
 
   useEffect(() => {
     setEstado(leerEstado(esquema, window.location.search));
     leido.current = true;
+    setListo(true);
   }, []);
 
   useEffect(() => {
@@ -23,5 +26,5 @@ export function useEstadoUrl<E extends Esquema>(esquema: E) {
 
   const cambiar = <K extends keyof E>(clave: K, valor: Estado<E>[K]) =>
     setEstado((s) => ({ ...s, [clave]: valor }));
-  return { estado, cambiar, setEstado } as const;
+  return { estado, cambiar, setEstado, listo } as const;
 }

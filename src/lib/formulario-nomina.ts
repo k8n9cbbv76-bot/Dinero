@@ -83,3 +83,13 @@ export function entradaNomina(s: EstadoNomina, año: number = AÑO_NOMINA): Trad
     },
   };
 }
+
+/** Esquema de «Sueldo neto a bruto»: el mismo formulario, pero con el neto deseado en lugar del bruto. */
+const { bruto: _bruto, ...COMUNES } = ESQUEMA_NOMINA;
+export const ESQUEMA_BRUTO = {
+  neto: { tipo: 'numero', defecto: 1500, min: 0, max: 1_000_000, decimales: 2 },
+  objetivo: { tipo: 'opcion', defecto: 'mensual', opciones: ['mensual', 'anual'] },
+  ...COMUNES,
+} as const;
+
+export type EstadoBruto = Estado<typeof ESQUEMA_BRUTO>;

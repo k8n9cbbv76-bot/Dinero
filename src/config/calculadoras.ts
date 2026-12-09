@@ -54,10 +54,14 @@ export const CALCULADORAS: readonly Calculadora[] = [
     ['nomina', 'salario', 'irpf', 'neto'],
     'disponible',
   ),
-  c('sueldo-bruto', 'Sueldo neto a bruto', 'Qué bruto necesitas para cobrar un neto concreto.', 'trabajo', [
-    'inverso',
-    'salario',
-  ]),
+  c(
+    'sueldo-bruto',
+    'Sueldo neto a bruto',
+    'Qué bruto necesitas para cobrar un neto concreto.',
+    'trabajo',
+    ['inverso', 'salario', 'negociar'],
+    'disponible',
+  ),
   c(
     'retencion-irpf',
     'Retención de IRPF en nómina',

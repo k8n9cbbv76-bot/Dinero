@@ -12,9 +12,15 @@ import { CampoNumero } from '../ui/CampoNumero';
 import { ListaAnios } from '../ui/ListaAnios';
 import { Interruptor, Segmentado, Selector } from '../ui/Selector';
 
+/** Campos comunes (todos menos la cifra principal). */
+type Comunes = Omit<EstadoNomina, 'bruto'>;
+
+/** Cambia un campo común. Cada calculadora tiene su propio estado, que incluye todos estos campos. */
+export type CambiarComunes = <K extends keyof Comunes>(clave: K, valor: Comunes[K]) => void;
+
 interface Props {
-  estado: EstadoNomina;
-  cambiar: <K extends keyof EstadoNomina>(clave: K, valor: EstadoNomina[K]) => void;
+  estado: Comunes;
+  cambiar: CambiarComunes;
   children: ComponentChildren;
   /** Prefijo de los id (por si hay varias calculadoras en la misma página). */
   id?: string;

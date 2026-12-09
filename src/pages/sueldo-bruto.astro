@@ -1,0 +1,162 @@
+---
+import Calculadora from '@/layouts/Calculadora.astro';
+import SueldoBruto from '@/islas/nomina/SueldoBruto';
+import { ESQUEMA_BRUTO, ESQUEMA_NOMINA, entradaNomina } from '@/lib/formulario-nomina';
+import { escribirEstado, estadoPorDefecto } from '@/lib/estado-url';
+import { centimos } from '@/motor/comun/dinero';
+import { formatearEuros, formatearPorcentaje } from '@/motor/comun/formato';
+import { calcularSueldoBruto } from '@/motor/nomina/sueldo-bruto';
+import { PARAMETROS_2026 as P } from '@/motor/parametros/2026';
+
+const pct = (x: number) => formatearPorcentaje(x, 2);
+const eur0 = (c: number) => formatearEuros(centimos(Math.round(c / 100) * 100), { decimalesSiHace: true });
+
+// Ejemplos: soltero de 35 años, indefinido, 14 pagas, territorio común. Se calculan con el motor al generar la página.
+const comun = estadoPorDefecto(ESQUEMA_NOMINA);
+const t = entradaNomina(comun);
+if (!t.ok) throw new Error('Estado por defecto no calculable');
+const { brutoAnual: _b, ...resto } = t.entrada;
+const netos = [1200, 1500, 1800, 2000, 2500, 3000];
+const filas = netos.map((neto) => {
+  const r = calcularSueldoBruto(P, { ...resto, neto: centimos(neto * 100), objetivo: 'mensual' });
+  const enlace = `/sueldo-bruto?${escribirEstado(ESQUEMA_BRUTO, { ...estadoPorDefecto(ESQUEMA_BRUTO), neto })}`;
+  return { neto, r, enlace };
+});
+const fila = (n: number) => filas.find((f) => f.neto === n)!;
+
+const preguntas = [
+  {
+    pregunta: '¿Cómo se calcula el sueldo bruto a partir del neto?',
+    respuesta:
+      'No hay una fórmula directa, porque la retención de IRPF depende del propio sueldo bruto. La calculadora prueba sueldos brutos de forma ordenada (cada vez más cerca del resultado) y aplica a cada uno el cálculo completo de Seguridad Social y retención, hasta encontrar, céntimo a céntimo, el bruto más bajo con el que cobrarías el neto que buscas.',
+  },
+  {
+    pregunta: '¿Por qué no basta con sumar un porcentaje fijo al neto?',
+    respuesta:
+      'Porque el IRPF es progresivo: cuanto más ganas, mayor es el porcentaje de retención. Además, la retención depende de tu situación familiar, tu edad y tus hijos. Un mismo neto puede necesitar brutos bastante distintos según la persona.',
+  },
+  {
+    pregunta: '¿Qué sueldo bruto necesito para cobrar 1.500 € netos al mes?',
+    respuesta: `Una persona soltera, sin hijos, de 35 años, con contrato indefinido y 14 pagas necesita unos <strong>${eur0(fila(1500).r.brutoAnual)} brutos al año</strong> en 2026 (retención del ${pct(fila(1500).r.detalle.retencion.tipo)}). Con hijos o en otra situación familiar, la cifra cambia: usa la calculadora con tus datos.`,
+  },
+  {
+    pregunta: '¿Qué sueldo bruto necesito para cobrar 2.000 € netos al mes?',
+    respuesta: `En el mismo caso (soltero, 35 años, indefinido, 14 pagas), unos <strong>${eur0(fila(2000).r.brutoAnual)} brutos al año</strong>, con una retención del ${pct(fila(2000).r.detalle.retencion.tipo)}.`,
+  },
+  {
+    pregunta: '¿Necesito más bruto si cobro en 12 pagas?',
+    respuesta:
+      'Para el mismo neto <em>al año</em>, el bruto es prácticamente el mismo con 12 o con 14 pagas. Pero si lo que fijas es el neto <em>de cada mes</em>, con 14 pagas cobras ese neto 14 veces, así que necesitas más bruto anual que con 12 pagas. Elige «al año» si quieres comparar ofertas con distinto número de pagas.',
+  },
+  {
+    pregunta: '¿Puede un bruto algo mayor darme menos neto?',
+    respuesta:
+      'Sí, por unos pocos euros. El porcentaje de retención se redondea hacia abajo a dos decimales (por ejemplo, 16,41 %). Cuando el bruto sube lo justo para que pase a 16,42 %, ese 0,01 % se aplica a todo el sueldo y puede quitarte más de lo que ganas. Al hacer la declaración de la renta esta diferencia desaparece, porque el impuesto real no se redondea así.',
+  },
+  {
+    pregunta: '¿Qué datos personales cambian el resultado?',
+    respuesta:
+      'La situación familiar, los hijos y su edad, los ascendientes a tu cargo, tu edad, una posible discapacidad, el tipo de contrato y el número de pagas. La comunidad autónoma no cambia la retención mensual salvo en Ceuta y Melilla (y en el País Vasco y Navarra, que tienen su propio sistema y todavía no incluimos).',
+  },
+  {
+    pregunta: '¿Cómo uso esta calculadora para negociar mi sueldo?',
+    respuesta:
+      'Decide cuánto necesitas cobrar limpio al mes, calcula el bruto anual equivalente y negocia sobre esa cifra: las ofertas de empleo y los contratos se expresan casi siempre en bruto anual. Recuerda preguntar si el salario incluye pagas extra prorrateadas y si hay pluses o variables que no estén garantizados.',
+  },
+];
+
+const pasos = [
+  'Indica el sueldo neto que quieres cobrar, al mes o al año, y tu situación personal.',
+  'Se prueba un sueldo bruto y se le aplica el cálculo completo: Seguridad Social y retención de IRPF.',
+  'Si el neto resultante no llega al deseado, se prueba un bruto mayor; si lo supera, uno menor.',
+  'Se repite hasta encontrar el bruto más bajo con el que se alcanza el neto, con precisión de céntimos.',
+];
+---
+
+<Calculadora
+  slug="sueldo-bruto"
+  tituloSeo="Calculadora de neto a bruto 2026: qué bruto pedir"
+  descripcion="Calcula qué sueldo bruto anual necesitas para cobrar un neto concreto al mes o al año en 2026, con Seguridad Social y retención de IRPF oficiales."
+  h1="Calculadora de sueldo neto a bruto 2026"
+  entradilla="Dinos cuánto quieres cobrar limpio y te decimos qué sueldo bruto anual tienes que pedir."
+  preguntas={preguntas}
+  pasos={pasos}
+  ultimaRevision="2026-12-09"
+  fuentes={[
+    {
+      texto: 'Agencia Tributaria: algoritmo de cálculo del tipo de retención 2026 (PDF)',
+      url: 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf',
+    },
+    {
+      texto: 'Seguridad Social: bases y tipos de cotización 2026',
+      url: 'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/36537',
+    },
+  ]}
+  normativa={[
+    {
+      texto: 'Reglamento del IRPF (RD 439/2007), arts. 80 a 89',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820',
+    },
+    {
+      texto: 'Ley General de la Seguridad Social (RDLeg. 8/2015)',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724',
+    },
+  ]}
+>
+  <SueldoBruto client:load />
+
+  <Fragment slot="como-se-calcula">
+    <h2>Cómo se pasa del neto al bruto</h2>
+    <p>
+      El camino normal va del bruto al neto: al bruto se le restan las cotizaciones a la Seguridad Social y la
+      retención de IRPF. El problema es que la retención depende del bruto, así que no se puede «despejar» con
+      una simple división.
+    </p>
+    <p>
+      Por eso la calculadora hace lo mismo que haría una persona con paciencia, pero en milésimas de segundo:
+      prueba un bruto, calcula su neto con las reglas oficiales de 2026 y ajusta. Cada prueba descarta la
+      mitad de las posibilidades, y en unas 30 pruebas encuentra el bruto exacto, al céntimo.
+    </p>
+    <p>
+      Debajo del resultado verás la comprobación: con el bruto encontrado, la Seguridad Social y la retención
+      que se restan y el neto que queda. Con el enlace puedes abrir el desglose completo, paga a paga, en la{' '}
+      <a href="/sueldo-neto">calculadora de sueldo neto</a>.
+    </p>
+  </Fragment>
+
+  <Fragment slot="ejemplos">
+    <h2>Ejemplos resueltos</h2>
+    <p>Persona soltera sin hijos, 35 años, contrato indefinido, 14 pagas y territorio común, en 2026.</p>
+    <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Ejemplos resueltos">
+      <table class="tabla">
+        <caption class="solo-lector">Bruto necesario para cada neto mensual</caption>
+        <thead>
+          <tr>
+            <th scope="col">Neto al mes</th>
+            <th scope="col" class="num">
+              Bruto anual
+            </th>
+            <th scope="col" class="num">
+              Bruto al mes
+            </th>
+            <th scope="col" class="num">
+              Retención
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr>
+              <th scope="row">
+                <a href={f.enlace}>{formatearEuros(centimos(f.neto * 100), { decimalesSiHace: true })}</a>
+              </th>
+              <td class="num">{formatearEuros(f.r.brutoAnual)}</td>
+              <td class="num">{formatearEuros(centimos(Math.round(f.r.brutoAnual / 14)))}</td>
+              <td class="num">{pct(f.r.detalle.retencion.tipo)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Fragment>
+</Calculadora>

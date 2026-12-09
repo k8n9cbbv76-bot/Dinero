@@ -13,7 +13,7 @@ import { CampoNumero } from '../ui/CampoNumero';
 import { GraficoDonut } from '../ui/GraficoDonut';
 import { Desglose, Resultado, type LineaDesglose } from '../ui/Resultado';
 import { useEstadoUrl } from '../ui/useEstadoUrl';
-import { FormularioNomina } from './FormularioNomina';
+import { FormularioNomina, type CambiarComunes } from './FormularioNomina';
 import { textoAviso, textoNoCalculable } from './textos';
 
 const PAR = PARAMETROS_2026;
@@ -84,7 +84,7 @@ function lineasDesglose(r: ResultadoSueldoNeto): LineaDesglose[] {
 }
 
 export default function SueldoNeto() {
-  const { estado: s, cambiar } = useEstadoUrl(ESQUEMA_NOMINA);
+  const { estado: s, cambiar, listo } = useEstadoUrl(ESQUEMA_NOMINA);
   const refResultado = useRef<HTMLDivElement>(null);
   const traduccion = useMemo(() => entradaNomina(s), [s]);
   const r = useMemo(() => (traduccion.ok ? calcularSueldoNeto(PAR, traduccion.entrada) : null), [traduccion]);
@@ -101,7 +101,7 @@ export default function SueldoNeto() {
   return (
     <>
       <div class="calc">
-        <FormularioNomina estado={s} cambiar={cambiar}>
+        <FormularioNomina estado={s} cambiar={cambiar as CambiarComunes}>
           <CampoNumero
             id="n-bruto"
             etiqueta="Sueldo bruto anual"
@@ -119,7 +119,12 @@ export default function SueldoNeto() {
           />
         </FormularioNomina>
 
-        <div class="calc__resultado tarjeta" id="resultado" ref={refResultado}>
+        <div
+          class="calc__resultado tarjeta"
+          id="resultado"
+          ref={refResultado}
+          data-listo={listo || undefined}
+        >
           {r ? (
             <>
               <Resultado etiqueta="Sueldo neto mensual" importe={r.netoMensual} detalle={detalle}>
@@ -169,7 +174,7 @@ export default function SueldoNeto() {
       </div>
 
       {r && (
-        <section class="pagas" aria-labelledby="titulo-desglose">
+        <section class="pagas" aria-labelledby="titulo-desglose" data-listo={listo || undefined}>
           <h2 id="titulo-desglose">Desglose de tu nómina</h2>
           <Desglose titulo="De tu sueldo bruto al neto, en un año" lineas={lineasDesglose(r)} />
           <details class="pagas__detalle">

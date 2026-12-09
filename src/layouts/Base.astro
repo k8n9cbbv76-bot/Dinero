@@ -30,6 +30,9 @@ const { estilo, ...cabeza } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Cabeza {...cabeza} />
     <script is:inline>
+      // Si la URL trae un cálculo compartido, el resultado se oculta hasta que la calculadora lo lea (así no se ve
+      // un instante el ejemplo por defecto).
+      if (location.search) document.documentElement.classList.add('con-consulta');
       // Aplica el modo claro/oscuro elegido antes de pintar, para evitar parpadeos.
       try {
         const m = localStorage.getItem('modo');
