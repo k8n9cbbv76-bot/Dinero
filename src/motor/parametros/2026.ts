@@ -106,6 +106,43 @@ export const PARAMETROS_2026 = {
     ipremAnual: p(7200, SS_BASES_TIPOS),
   },
 
+  /** Impuesto sobre la Renta (declaración anual): escalas estatales. Las autonómicas, en su propio registro. */
+  irpf: {
+    /** Escala general estatal (art. 63.1 LIRPF). Tramos: «desde» (euros de base) y tipo en %. */
+    escalaGeneralEstatal: p(
+      [
+        { desde: 0, tipo: 9.5 },
+        { desde: 12450, tipo: 12 },
+        { desde: 20200, tipo: 15 },
+        { desde: 35200, tipo: 18.5 },
+        { desde: 60000, tipo: 22.5 },
+        { desde: 300000, tipo: 24.5 },
+      ] as const,
+      LIRPF('art. 63.1 · escala general'),
+    ),
+    /** Escala estatal del ahorro (art. 66.1 LIRPF). La parte autonómica es idéntica (art. 76 LIRPF). */
+    escalaAhorroEstatal: p(
+      [
+        { desde: 0, tipo: 9.5 },
+        { desde: 6000, tipo: 10.5 },
+        { desde: 50000, tipo: 11.5 },
+        { desde: 200000, tipo: 13.5 },
+        { desde: 300000, tipo: 15 },
+      ] as const,
+      LIRPF('art. 66.1 · escala del ahorro'),
+    ),
+    escalaAhorroAutonomica: p(
+      [
+        { desde: 0, tipo: 9.5 },
+        { desde: 6000, tipo: 10.5 },
+        { desde: 50000, tipo: 11.5 },
+        { desde: 200000, tipo: 13.5 },
+        { desde: 300000, tipo: 15 },
+      ] as const,
+      LIRPF('art. 76 · escala autonómica del ahorro'),
+    ),
+  },
+
   /** Retenciones de IRPF sobre rendimientos del trabajo (algoritmo oficial de la AEAT). */
   retenciones: {
     /** Rentas anuales máximas del cónyuge para la situación familiar 2 (excluidas las exentas). */
