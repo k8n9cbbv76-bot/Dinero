@@ -28,3 +28,11 @@ Fuente preferente: **texto consolidado en el BOE** de la norma autonómica de tr
 - Mínimos personales y familiares autonómicos (Madrid, Baleares, La Rioja, Andalucía, Aragón, Cataluña, Valencia… pueden
   tenerlos propios).
 - Las deducciones autonómicas quedan fuera de la primera versión: se avisará de que la estimación no las incluye.
+
+## Cautelas
+- El BOE consolida con retraso: si la fecha de actualización de una norma es anterior a 2026, hay que buscar en el
+  boletín autonómico las leyes de medidas o de presupuestos para 2026 (publicadas normalmente en diciembre de 2025)
+  antes de dar la escala por buena. Ejemplo: Aragón (2025-07-17) y Castilla y León (2024-07-17).
+- Las tablas del BOE incluyen la «cuota íntegra» acumulada de cada tramo: sirve para comprobar automáticamente que la
+  escala se ha copiado bien (como se hace con la estatal en `tests/unit/irpf/cuota.test.ts`).
+- Extracción automática de artículos: `python3 -I scripts/investigacion/extraer_autonomicas.py <carpeta de salida>`.

@@ -146,6 +146,12 @@ export function FormularioNomina({ estado: s, cambiar, children, id = 'n' }: Pro
           maximo={12}
           ayuda={`Menores de ${R.edadMaximaDescendiente.valor} años (o con discapacidad) que no ganen más de ${FAMILIAR} al año.`}
         />
+        {s.hijos.some((a) => AÑO_NOMINA - a >= R.edadMaximaDescendiente.valor) && (
+          <p class="aviso aviso--atencion" role="status">
+            Los hijos que cumplen {R.edadMaximaDescendiente.valor} años o más en {AÑO_NOMINA} no cuentan
+            (salvo que tengan discapacidad), así que no se tienen en cuenta en el cálculo.
+          </p>
+        )}
         {s.hijos.length > 0 && s.familia !== '1' && (
           <Interruptor
             id={`${id}-hijos-mitad`}

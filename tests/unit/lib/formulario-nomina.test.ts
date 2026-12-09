@@ -59,6 +59,15 @@ describe('entradaNomina', () => {
       true,
     );
   });
+  it('excluye a los hijos de 25 años o más (art. 58.1 LIRPF)', () => {
+    const t = entradaNomina({ ...base, hijos: [2001, 2002, 2020] });
+    expect(t.ok && t.entrada.descendientes.map((d) => d.añoNacimiento)).toEqual([2002, 2020]);
+    expect(t.ok && t.hijosExcluidos).toBe(1);
+    expect(entradaNomina({ ...base, familia: '1', hijos: [1990] })).toEqual({
+      ok: false,
+      motivo: 'monoparental-sin-hijos',
+    });
+  });
   it('traslada ascendientes con su convivencia', () => {
     expect(ok({ ...base, mayores: [1945], mayoresConviven: 2 }).ascendientes).toEqual([
       { añoNacimiento: 1945, convivencia: 2, discapacidad: 'no' },

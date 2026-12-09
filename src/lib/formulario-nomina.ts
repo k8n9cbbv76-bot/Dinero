@@ -6,7 +6,10 @@ import { centimos } from '@/motor/comun/dinero';
 import { CODIGOS_TERRITORIO, territorio, type CodigoTerritorio } from '@/motor/comun/territorios';
 import type { EntradaSueldoNeto } from '@/motor/nomina/sueldo-neto';
 import type { Discapacidad } from '@/motor/nomina/retencion';
+import { PARAMETROS_2026 } from '@/motor/parametros/2026';
 import type { Estado } from './estado-url';
+
+const edadMaximaDescendiente = PARAMETROS_2026.retenciones.edadMaximaDescendiente.valor;
 
 export const AÑO_NOMINA = 2026;
 
@@ -40,7 +43,13 @@ export type EstadoNomina = Estado<typeof ESQUEMA_NOMINA>;
 export type MotivoNoCalculable = 'bruto-cero' | 'foral' | 'monoparental-sin-hijos';
 
 export type TraduccionNomina =
-  { ok: true; entrada: EntradaSueldoNeto } | { ok: false; motivo: MotivoNoCalculable };
+  | {
+      ok: true;
+      entrada: EntradaSueldoNeto;
+      /** Hijos indicados que no dan derecho al mínimo por tener 25 años o más (art. 58.1 LIRPF). */
+      hijosExcluidos: number;
+    }
+  | { ok: false; motivo: MotivoNoCalculable };
 
 /** Convierte el estado del formulario en la entrada del motor, o explica por qué no se puede calcular. */
 export function entradaNomina(s: EstadoNomina, año: number = AÑO_NOMINA): TraduccionNomina {
@@ -48,7 +57,10 @@ export function entradaNomina(s: EstadoNomina, año: number = AÑO_NOMINA): Trad
   if (regimen === 'foral-pais-vasco' || regimen === 'foral-navarra') return { ok: false, motivo: 'foral' };
   if (!(s.bruto > 0)) return { ok: false, motivo: 'bruto-cero' };
   const familia = Number(s.familia) as 1 | 2 | 3;
-  if (familia === 1 && s.hijos.length === 0) return { ok: false, motivo: 'monoparental-sin-hijos' };
+  // Solo dan derecho al mínimo los descendientes menores de 25 años a 31 de diciembre (el formulario no recoge
+  // discapacidad de los hijos, que permitiría superar esa edad).
+  const hijos = s.hijos.filter((a) => año - a < edadMaximaDescendiente);
+  if (familia === 1 && hijos.length === 0) return { ok: false, motivo: 'monoparental-sin-hijos' };
   // En la situación 1 (familia monoparental) los hijos conviven solo con el contribuyente: cómputo por entero.
   const porEntero = familia === 1 || !s.hijosMitad;
   return {
@@ -66,7 +78,7 @@ export function entradaNomina(s: EstadoNomina, año: number = AÑO_NOMINA): Trad
       discapacidad: s.discapacidad as Discapacidad,
       movilidadReducida: s.discapacidad !== 'no' && s.ayuda,
       movilidadGeografica: s.movilidad,
-      descendientes: s.hijos.map((añoNacimiento) => ({
+      descendientes: hijos.map((añoNacimiento) => ({
         añoNacimiento,
         porEntero,
         discapacidad: 'no' as const,
@@ -81,6 +93,7 @@ export function entradaNomina(s: EstadoNomina, año: number = AÑO_NOMINA): Trad
       anualidadesAlimentos: s.alimentos,
       prestamoVivienda: s.vivienda,
     },
+    hijosExcluidos: s.hijos.length - hijos.length,
   };
 }
 
