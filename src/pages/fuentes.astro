@@ -57,7 +57,7 @@ const años = Object.entries(PARAMETROS_POR_AÑO)
     años.map(({ año, parametros }) => (
       <section>
         <h2>Parámetros de {año}</h2>
-        <div class="tabla-desplazable">
+        <div class="tabla-desplazable" tabindex="0" role="region" aria-label={`Parámetros de ${año}`}>
           <table class="tabla">
             <thead>
               <tr>

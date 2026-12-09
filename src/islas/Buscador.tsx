@@ -81,7 +81,13 @@ export default function Buscador({ entradas }: Props) {
 
   return (
     <>
-      <button type="button" class="buscador__boton" onClick={abrir} aria-haspopup="dialog">
+      <button
+        type="button"
+        class="buscador__boton"
+        onClick={abrir}
+        aria-haspopup="dialog"
+        aria-label="Buscar calculadora (atajo: tecla /)"
+      >
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
           <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -106,7 +112,8 @@ export default function Buscador({ entradas }: Props) {
           <input
             ref={campo}
             id="buscador-campo"
-            type="search"
+            type="text"
+            enterKeyHint="go"
             role="combobox"
             list={undefined}
             aria-expanded="true"

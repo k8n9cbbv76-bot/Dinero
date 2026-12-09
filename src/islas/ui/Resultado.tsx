@@ -40,7 +40,7 @@ interface PropsDesglose {
 /** Desglose línea a línea en forma de tabla (legible por lectores de pantalla). */
 export function Desglose({ titulo, lineas }: PropsDesglose) {
   return (
-    <div class="tabla-desplazable">
+    <div class="tabla-desplazable" tabindex={0} role="region" aria-label={titulo}>
       <table class="tabla desglose">
         <caption>{titulo}</caption>
         <thead>
