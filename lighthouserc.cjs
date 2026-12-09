@@ -7,6 +7,8 @@ module.exports = {
         'http://localhost/index.html',
         'http://localhost/aviso-legal.html',
         'http://localhost/metodologia.html',
+        'http://localhost/sueldo-neto.html',
+        'http://localhost/retencion-irpf.html',
         'http://localhost/muestras-diseno/a.html',
       ],
       numberOfRuns: 3,

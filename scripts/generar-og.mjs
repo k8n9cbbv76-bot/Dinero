@@ -1,9 +1,10 @@
 /**
  * Genera las imágenes Open Graph (1200×630) a partir de una plantilla HTML.
- * Uso: node scripts/generar-og.mjs
- * (Fase 7: se ampliará para generar una imagen por calculadora.)
+ * Uso: node --experimental-strip-types scripts/generar-og.mjs
+ * Genera la de portada y una por cada calculadora disponible del catálogo (public/og/<slug>.png).
  */
 import { chromium } from '@playwright/test';
+import { CALCULADORAS } from '../src/config/calculadoras.ts';
 import { readFileSync, mkdirSync } from 'node:fs';
 
 const fuente = readFileSync(new URL('../public/tipografias/inter.woff2', import.meta.url)).toString('base64');
@@ -36,5 +37,12 @@ await pagina.setContent(
   }),
 );
 await pagina.screenshot({ path: new URL('../public/og/portada.png', import.meta.url).pathname });
+const publicadas = CALCULADORAS.filter((c) => c.estado !== 'proximamente');
+for (const c of publicadas) {
+  await pagina.setContent(
+    plantilla({ titulo: `Calculadora: ${c.titulo.toLowerCase()}`, subtitulo: c.resumen }),
+  );
+  await pagina.screenshot({ path: new URL(`../public/og/${c.slug}.png`, import.meta.url).pathname });
+}
 await navegador.close();
-console.log('Imagen OG generada: public/og/portada.png');
+console.log(`Imágenes OG generadas: portada y ${publicadas.length} calculadoras`);

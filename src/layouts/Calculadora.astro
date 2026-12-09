@@ -64,7 +64,13 @@ if (p.pasos && p.pasos.length > 0) {
 }
 ---
 
-<Base titulo={p.tituloSeo} descripcion={p.descripcion} ruta={`/${p.slug}`} jsonLd={jsonLd}>
+<Base
+  titulo={p.tituloSeo}
+  descripcion={p.descripcion}
+  ruta={`/${p.slug}`}
+  jsonLd={jsonLd}
+  imagen={`/og/${p.slug}.png`}
+>
   <div class="contenedor">
     <Migas migas={[{ texto: bloque.titulo, href: `/#${calc.bloque}` }, { texto: calc.titulo }]} />
     <header class="calc-cabecera">

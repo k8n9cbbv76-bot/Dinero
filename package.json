@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cobertura": "vitest run --coverage",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "og": "node --experimental-strip-types scripts/generar-og.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
