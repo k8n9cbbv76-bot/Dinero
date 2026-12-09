@@ -21,8 +21,12 @@ for (const ruta of PAGINAS) {
     page.on('pageerror', (e) => errores.push(String(e)));
     await page.goto(ruta);
     await expect(page.locator('h1')).toHaveCount(1);
-    const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    expect(resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+    const resultado = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual(
+      [],
+    );
     expect(errores).toEqual([]);
   });
 }

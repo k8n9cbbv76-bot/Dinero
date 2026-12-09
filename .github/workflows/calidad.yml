@@ -1,0 +1,61 @@
+name: Calidad
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobaciones:
+    name: Tipos, linter, formato y tests del motor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Comprobación de tipos
+        run: npm run check
+      - name: Linter
+        run: npm run lint
+      - name: Formato
+        run: npm run format:check
+      - name: Tests unitarios, de propiedades y casos dorados (cobertura ≥ 95 %)
+        run: npm run test:cobertura
+
+  sitio:
+    name: Build, enlaces, e2e y Lighthouse
+    runs-on: ubuntu-latest
+    needs: comprobaciones
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Enlaces internos
+        run: node scripts/comprobar-enlaces.mjs
+      - name: Instalar navegador para Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Tests de extremo a extremo (móvil y escritorio)
+        run: npm run test:e2e
+      - name: Lighthouse (móvil, mínimo 95)
+        run: npx lhci autorun
+      - name: Guardar informes si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          retention-days: 7

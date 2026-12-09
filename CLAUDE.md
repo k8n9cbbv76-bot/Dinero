@@ -62,3 +62,9 @@ tests/unit|propiedades|e2e|casos-dorados
 ## Comandos
 - `npm run dev` · `npm run build` · `npm run check` · `npm run lint`
 - `npm test` · `npm run test:cobertura` · `npm run test:e2e`
+
+## Trampas conocidas del entorno
+- `astro preview` (Astro 7) se queda como servidor en segundo plano en el puerto 4321. Para pararlo:
+  `npx astro preview stop`. Los tests e2e usan su propio servidor en el puerto 4399 con `--ignore-lock`.
+- Lighthouse local: `CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux*/chrome npx lhci autorun` tras `npm run build`.
+- No crear carpetas en `public/` con el mismo nombre que una página (p. ej. `public/fuentes` chocaría con `/fuentes`).
