@@ -1,0 +1,28 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { TITULAR, dato } from '@/config/titular';
+---
+
+<Texto
+  titulo="Política de correcciones"
+  descripcion="Cómo comunicarnos un error en una calculadora y cómo lo corregimos y lo hacemos público."
+  actualizado="2026-12-09"
+>
+  <p>
+    Si crees que una calculadora da un resultado incorrecto o que un texto contiene un error, escríbenos a
+    <strong>{dato(TITULAR.email)}</strong> indicando:
+  </p>
+  <ul>
+    <li>La calculadora (puedes pegar el enlace con tu cálculo, que incluye los datos que introdujiste).</li>
+    <li>El resultado que esperabas y de dónde procede (nómina, simulador oficial, resolución…).</li>
+  </ul>
+  <h2>Qué hacemos</h2>
+  <ol>
+    <li>Revisamos el caso frente a la fuente oficial, normalmente en un plazo de 7 días.</li>
+    <li>
+      Si hay un error, lo corregimos y añadimos tu caso a nuestras pruebas automáticas para que no se repita.
+    </li>
+    <li>Publicamos la corrección en el registro de actualizaciones, indicando qué cambió y desde cuándo.</li>
+  </ol>
+  <p>Los errores importantes se señalan además en la propia página de la calculadora durante un tiempo.</p>
+</Texto>

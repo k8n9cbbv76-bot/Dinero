@@ -1,0 +1,47 @@
+---
+/** Plantilla para páginas de texto (legales, metodología, guías). */
+import Base from '@/layouts/Base.astro';
+import Migas from '@/components/Migas.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  h1?: string;
+  actualizado?: string;
+  noIndexar?: boolean;
+}
+const { titulo, descripcion, h1, actualizado, noIndexar = false } = Astro.props;
+const fecha = actualizado
+  ? new Date(`${actualizado}T12:00:00Z`).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  : null;
+---
+
+<Base titulo={titulo} descripcion={descripcion} noIndexar={noIndexar}>
+  <div class="contenedor">
+    <Migas migas={[{ texto: h1 ?? titulo }]} />
+    <article class="prosa texto">
+      <h1>{h1 ?? titulo}</h1>
+      {fecha && (
+        <p class="texto__fecha">
+          Última actualización: <time datetime={actualizado}>{fecha}</time>
+        </p>
+      )}
+      <slot />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .texto__fecha {
+    color: var(--c-texto-suave);
+    font-size: var(--t-sm);
+  }
+  .texto :global(h2) {
+    margin-top: var(--esp-6);
+  }
+</style>

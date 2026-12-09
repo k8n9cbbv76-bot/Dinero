@@ -1,0 +1,37 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { SITIO } from '@/config/sitio';
+---
+
+<Texto
+  titulo="Sobre nosotros"
+  descripcion={`Qué es ${SITIO.nombre}, quién está detrás y por qué hacemos calculadoras claras basadas en fuentes oficiales.`}
+  actualizado="2026-12-09"
+>
+  <p>
+    {SITIO.nombre} nace con un objetivo sencillo: que cualquier persona en España pueda resolver sus dudas de
+    dinero (cuánto cobrará, cuánto le costará una hipoteca, cuánto paro le corresponde) con calculadoras
+    exactas, gratuitas y explicadas paso a paso.
+  </p>
+  <h2>Nuestros principios</h2>
+  <ul>
+    <li>
+      <strong>Exactitud:</strong> solo cifras de fuentes oficiales, comprobadas con pruebas automáticas. Ver{' '}
+      <a href="/metodologia">metodología</a>.
+    </li>
+    <li>
+      <strong>Claridad:</strong> además del número, explicamos de dónde sale y qué significa para ti.
+    </li>
+    <li>
+      <strong>Privacidad:</strong> tus datos no salen de tu navegador.
+    </li>
+    <li>
+      <strong>Transparencia:</strong> publicamos nuestras fuentes y corregimos los errores de forma pública.
+    </li>
+  </ul>
+  <h2>Cómo nos financiamos</h2>
+  <p>
+    El sitio es gratuito y podrá financiarse con publicidad y enlaces de afiliación, siempre identificados
+    como tales y sin influir en los resultados de los cálculos.
+  </p>
+</Texto>

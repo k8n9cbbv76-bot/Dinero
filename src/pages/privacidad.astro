@@ -1,0 +1,89 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { SITIO } from '@/config/sitio';
+import { TITULAR, dato, ACTUALIZACION_LEGAL } from '@/config/titular';
+---
+
+<Texto
+  titulo="Política de privacidad"
+  descripcion={`Cómo trata ${SITIO.nombre} tus datos personales: qué datos, para qué, base legal y tus derechos (RGPD).`}
+  actualizado={ACTUALIZACION_LEGAL}
+>
+  <p>
+    <strong>Resumen:</strong> las cifras que escribes en las calculadoras{' '}
+    <strong>no se envían a ningún servidor</strong>: los cálculos se hacen en tu propio navegador. No pedimos
+    registro ni datos personales. Solo con tu consentimiento se usan cookies de publicidad y de medición de
+    audiencia.
+  </p>
+
+  <h2>1. Responsable del tratamiento</h2>
+  <ul>
+    <li>
+      <strong>Responsable:</strong> {dato(TITULAR.nombre)} (NIF {dato(TITULAR.nif)})
+    </li>
+    <li>
+      <strong>Domicilio:</strong> {dato(TITULAR.domicilio)}
+    </li>
+    <li>
+      <strong>Contacto:</strong> {dato(TITULAR.email)}
+    </li>
+  </ul>
+
+  <h2>2. Qué datos tratamos y para qué</h2>
+  <h3>a) Datos que introduces en las calculadoras</h3>
+  <p>
+    Se procesan exclusivamente en tu dispositivo. Pueden aparecer en la dirección (URL) de la página para que
+    puedas compartir un cálculo: si compartes ese enlace, compartes esas cifras. Si usas «Mis cálculos», el
+    historial se guarda solo en el almacenamiento local de tu navegador y puedes borrarlo en cualquier
+    momento. Nosotros no tenemos acceso a él.
+  </p>
+  <h3>b) Datos técnicos de navegación</h3>
+  <p>
+    El proveedor de alojamiento (Cloudflare) registra de forma automática datos técnicos como la dirección IP,
+    el navegador y las páginas solicitadas, con la finalidad de prestar el servicio, garantizar su seguridad y
+    prevenir abusos. Base legal: interés legítimo (art. 6.1.f RGPD).
+  </p>
+  <h3>c) Publicidad y medición (solo con consentimiento)</h3>
+  <p>
+    Si lo aceptas en el aviso de consentimiento, Google (AdSense) puede usar cookies o identificadores para
+    mostrar anuncios, personalizados o no, y para medirlos; y podemos medir de forma agregada el uso del
+    sitio. Base legal: consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento desde el
+    enlace «Configurar cookies» del pie de página (disponible cuando se active la publicidad). Si no lo
+    aceptas, Google solo podrá mostrar anuncios no personalizados con el uso limitado de datos que permiten
+    sus políticas.
+  </p>
+  <h3>d) Comunicaciones por correo</h3>
+  <p>
+    Si nos escribes, usaremos tu dirección y tu mensaje solo para responderte y, en su caso, corregir el error
+    que nos comuniques. Base legal: tu consentimiento al escribirnos. Conservamos estos mensajes el tiempo
+    necesario para atenderlos y, como máximo, dos años.
+  </p>
+
+  <h2>3. Destinatarios y transferencias internacionales</h2>
+  <p>
+    Encargados del tratamiento: Cloudflare, Inc. (alojamiento y red de distribución) y, si das tu
+    consentimiento, Google Ireland Ltd. (publicidad). Estos proveedores pueden transferir datos a Estados
+    Unidos al amparo del Marco de Privacidad de Datos UE-EE. UU. o de cláusulas contractuales tipo aprobadas
+    por la Comisión Europea. No vendemos datos personales.
+  </p>
+
+  <h2>4. Tus derechos</h2>
+  <p>
+    Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y
+    portabilidad escribiendo a {dato(TITULAR.email)}. Si consideras que no hemos atendido correctamente tu
+    solicitud, puedes reclamar ante la{' '}
+    <a href="https://www.aepd.es" rel="noopener">
+      Agencia Española de Protección de Datos
+    </a>
+    .
+  </p>
+
+  <h2>5. Menores</h2>
+  <p>El sitio no está dirigido a menores de 14 años y no recopila conscientemente sus datos.</p>
+
+  <h2>6. Cambios en esta política</h2>
+  <p>
+    Publicaremos aquí cualquier cambio, indicando la fecha de la última actualización. Más información sobre
+    cookies en la <a href="/cookies">política de cookies</a>.
+  </p>
+</Texto>

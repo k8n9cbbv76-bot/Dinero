@@ -1,0 +1,54 @@
+---
+import Base from '@/layouts/Base.astro';
+import { publicadas } from '@/config/calculadoras';
+
+const populares = publicadas().slice(0, 6);
+---
+
+<Base
+  titulo="Página no encontrada"
+  descripcion="La página que buscas no existe o ha cambiado de dirección."
+  noIndexar
+>
+  <div class="contenedor prosa error404">
+    <p class="error404__codigo" aria-hidden="true">
+      404
+    </p>
+    <h1>No encontramos esta página</h1>
+    <p>
+      Puede que el enlace esté mal escrito o que la calculadora haya cambiado de dirección. Prueba a buscarla:
+      pulsa la tecla <kbd>/</kbd> o usa el botón «Buscar calculadora» de arriba.
+    </p>
+    {populares.length > 0 && (
+      <>
+        <h2>Calculadoras más usadas</h2>
+        <ul>
+          {populares.map((c) => (
+            <li>
+              <a href={`/${c.slug}`}>{c.titulo}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p>
+      <a href="/" class="boton boton--primario">
+        Ver todas las calculadoras
+      </a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .error404 {
+    padding-block: var(--esp-7);
+  }
+  .error404__codigo {
+    font-family: var(--f-titulos);
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--c-primario);
+    margin: 0;
+    line-height: 1;
+  }
+</style>

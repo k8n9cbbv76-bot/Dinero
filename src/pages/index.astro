@@ -1,12 +1,176 @@
 ---
+import Base from '@/layouts/Base.astro';
+import { SITIO } from '@/config/sitio';
+import { BLOQUES, CALCULADORAS, type Bloque } from '@/config/calculadoras';
+
+const bloques = (Object.keys(BLOQUES) as Bloque[]).map((clave) => ({
+  clave,
+  ...BLOQUES[clave],
+  calculadoras: CALCULADORAS.filter((c) => c.bloque === clave),
+}));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITIO.nombre,
+    url: SITIO.url,
+    inLanguage: 'es-ES',
+    description: SITIO.descripcion,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITIO.nombre,
+    url: SITIO.url,
+    logo: new URL('/favicon.svg', SITIO.url).href,
+  },
+];
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <title>Prueba</title>
-  </head>
-  <body>
-    <h1>Hola</h1>
-  </body>
-</html>
+<Base
+  titulo={`${SITIO.nombre}: calculadoras de sueldo, impuestos e hipoteca en España`}
+  descripcion={SITIO.descripcion}
+  ruta="/"
+  jsonLd={jsonLd}
+>
+  <section class="portada">
+    <div class="contenedor">
+      <h1>Calculadoras de sueldo, impuestos, hipoteca y ahorro para España</h1>
+      <p class="portada__entradilla">
+        Exactas, gratuitas y explicadas paso a paso. Cada cifra procede de una fuente oficial (BOE, Agencia
+        Tributaria, Seguridad Social, SEPE) y se comprueba con pruebas automáticas.
+      </p>
+      <ul class="portada__garantias">
+        <li>Fuentes oficiales enlazadas</li>
+        <li>Tus datos no salen de tu navegador</li>
+        <li>Actualizado a la normativa vigente</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="contenedor">
+    {bloques.map((b) => (
+      <section id={b.clave} class="bloque" aria-labelledby={`titulo-${b.clave}`}>
+        <h2 id={`titulo-${b.clave}`}>{b.titulo}</h2>
+        <p class="bloque__descripcion">{b.descripcion}</p>
+        <ul class="bloque__lista">
+          {b.calculadoras.map((c) =>
+            c.estado === 'proximamente' ? (
+              <li class="tarjeta-calc tarjeta-calc--proxima">
+                <span class="tarjeta-calc__titulo">{c.titulo}</span>
+                <span class="tarjeta-calc__resumen">{c.resumen}</span>
+                <span class="tarjeta-calc__etiqueta">Próximamente</span>
+              </li>
+            ) : (
+              <li class="tarjeta-calc">
+                <a href={`/${c.slug}`} class="tarjeta-calc__enlace">
+                  <span class="tarjeta-calc__titulo">{c.titulo}</span>
+                  <span class="tarjeta-calc__resumen">{c.resumen}</span>
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .portada {
+    background: var(--c-superficie);
+    border-bottom: 1px solid var(--c-borde);
+    padding-block: var(--esp-7);
+  }
+  .portada h1 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.3rem + 3vw, 3rem);
+  }
+  .portada__entradilla {
+    max-width: var(--ancho-texto);
+    font-size: var(--t-lg);
+    color: var(--c-texto-suave);
+  }
+  .portada__garantias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2) var(--esp-5);
+    list-style: none;
+    padding: 0;
+    margin: var(--esp-5) 0 0;
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  .portada__garantias li::before {
+    content: '✓';
+    color: var(--c-resultado);
+    margin-right: var(--esp-2);
+  }
+  .bloque {
+    scroll-margin-top: var(--esp-4);
+  }
+  .bloque__descripcion {
+    color: var(--c-texto-suave);
+  }
+  .bloque__lista {
+    display: grid;
+    gap: var(--esp-3);
+    list-style: none;
+    padding: 0;
+  }
+  @media (min-width: 40rem) {
+    .bloque__lista {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .bloque__lista {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .tarjeta-calc {
+    display: flex;
+  }
+  .tarjeta-calc__enlace,
+  .tarjeta-calc--proxima {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: var(--esp-4);
+    border: 1px solid var(--c-borde);
+    border-radius: var(--radio);
+    background: var(--c-superficie);
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+  .tarjeta-calc__enlace:hover {
+    border-color: var(--c-primario);
+    color: var(--c-texto);
+    text-decoration: none;
+  }
+  .tarjeta-calc__enlace .tarjeta-calc__titulo {
+    color: var(--c-primario);
+  }
+  .tarjeta-calc__titulo {
+    font-weight: 600;
+  }
+  .tarjeta-calc__resumen {
+    font-size: var(--t-sm);
+    color: var(--c-texto-suave);
+  }
+  .tarjeta-calc--proxima {
+    background: transparent;
+    border-style: dashed;
+  }
+  .tarjeta-calc__etiqueta {
+    align-self: flex-start;
+    margin-top: var(--esp-2);
+    padding: 0 var(--esp-2);
+    border-radius: 999px;
+    background: var(--c-superficie-2);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--c-texto-suave);
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { PARAMETROS_POR_AÑO } from '@/motor/parametros';
+import { recolectarParametros } from '@/motor/parametros/fuentes';
+
+const años = Object.entries(PARAMETROS_POR_AÑO)
+  .map(([año, params]) => ({ año, parametros: recolectarParametros(params) }))
+  .sort((a, b) => Number(b.año) - Number(a.año));
+---
+
+<Texto
+  titulo="Fuentes oficiales de nuestros cálculos"
+  h1="Fuentes oficiales"
+  descripcion="Lista completa de las cifras legales que usan nuestras calculadoras, con el enlace a su fuente oficial y la fecha de consulta."
+  actualizado="2026-12-09"
+>
+  <p>
+    Cada cifra legal que usan nuestras calculadoras procede de una fuente oficial. Esta página se genera
+    automáticamente a partir de nuestro registro de parámetros, así que siempre está al día.
+  </p>
+  <h2>Organismos de referencia</h2>
+  <ul>
+    <li>
+      <a href="https://www.boe.es" rel="noopener">
+        Boletín Oficial del Estado (BOE)
+      </a>
+    </li>
+    <li>
+      <a href="https://sede.agenciatributaria.gob.es" rel="noopener">
+        Agencia Tributaria (AEAT)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.seg-social.es" rel="noopener">
+        Seguridad Social
+      </a>
+    </li>
+    <li>
+      <a href="https://www.sepe.es" rel="noopener">
+        Servicio Público de Empleo Estatal (SEPE)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.ine.es" rel="noopener">
+        Instituto Nacional de Estadística (INE)
+      </a>
+    </li>
+    <li>
+      <a href="https://clientebancario.bde.es" rel="noopener">
+        Banco de España (Portal del Cliente Bancario)
+      </a>
+    </li>
+  </ul>
+  {años.length === 0 ? (
+    <p class="aviso">El registro detallado de cifras se publicará junto con la primera calculadora.</p>
+  ) : (
+    años.map(({ año, parametros }) => (
+      <section>
+        <h2>Parámetros de {año}</h2>
+        <div class="tabla-desplazable">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Parámetro</th>
+                <th scope="col">Fuente</th>
+                <th scope="col">Consultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {parametros.map(({ ruta, parametro }) => (
+                <tr>
+                  <td>
+                    <code>{ruta}</code>
+                  </td>
+                  <td>
+                    {parametro.verificado ? (
+                      <a href={parametro.fuente.url} rel="noopener">
+                        {parametro.fuente.norma ?? 'Fuente oficial'}
+                      </a>
+                    ) : (
+                      <strong>Pendiente de verificar</strong>
+                    )}
+                  </td>
+                  <td>{parametro.verificado ? parametro.fuente.consultado : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  )}
+</Texto>

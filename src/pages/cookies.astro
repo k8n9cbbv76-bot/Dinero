@@ -1,0 +1,70 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { SITIO } from '@/config/sitio';
+import { ACTUALIZACION_LEGAL } from '@/config/titular';
+---
+
+<Texto
+  titulo="Política de cookies"
+  descripcion={`Qué cookies y tecnologías similares usa ${SITIO.nombre}, para qué sirven y cómo gestionarlas.`}
+  actualizado={ACTUALIZACION_LEGAL}
+>
+  <p>
+    Esta política explica qué cookies y tecnologías de almacenamiento usa {SITIO.nombre}, conforme al artículo
+    22.2 de la LSSI y a la Guía sobre el uso de las cookies de la Agencia Española de Protección de Datos.
+  </p>
+
+  <h2>1. Qué son las cookies</h2>
+  <p>
+    Son pequeños archivos o datos que un sitio web guarda en tu dispositivo. Algunas son necesarias para que
+    la web funcione; otras sirven para medir el uso del sitio o mostrar publicidad, y requieren tu
+    consentimiento.
+  </p>
+
+  <h2>2. Almacenamiento técnico (no requiere consentimiento)</h2>
+  <div class="tabla-desplazable">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Finalidad</th>
+          <th scope="col">Duración</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>modo</code>
+          </td>
+          <td>Almacenamiento local</td>
+          <td>Recordar si prefieres el modo claro u oscuro.</td>
+          <td>Hasta que lo borres</td>
+        </tr>
+        <tr>
+          <td>
+            <code>mis-calculos</code>
+          </td>
+          <td>Almacenamiento local</td>
+          <td>Guardar tu historial de cálculos en tu navegador (función «Mis cálculos»).</td>
+          <td>Hasta que lo borres</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Cookies de publicidad y medición (requieren consentimiento)</h2>
+  <p>
+    Actualmente <strong>el sitio no muestra publicidad ni usa cookies de terceros</strong>. Cuando se active
+    Google AdSense, se mostrará antes un aviso de consentimiento certificado (plataforma de gestión del
+    consentimiento de Google, compatible con el marco TCF de IAB Europe) y esta tabla se actualizará con las
+    cookies concretas. Hasta que aceptes, no se cargará ninguna cookie publicitaria.
+  </p>
+
+  <h2>4. Cómo gestionar o retirar el consentimiento</h2>
+  <p>
+    Cuando la publicidad esté activa podrás cambiar tu elección en cualquier momento desde el enlace
+    «Configurar cookies» del pie de página. También puedes borrar o bloquear las cookies desde la
+    configuración de tu navegador.
+  </p>
+</Texto>

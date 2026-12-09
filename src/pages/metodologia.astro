@@ -1,0 +1,54 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { SITIO } from '@/config/sitio';
+---
+
+<Texto
+  titulo="Metodología: cómo hacemos y comprobamos los cálculos"
+  h1="Metodología"
+  descripcion={`Cómo elabora y verifica ${SITIO.nombre} sus calculadoras: fuentes oficiales, pruebas automáticas y contraste con simuladores oficiales.`}
+  actualizado="2026-12-09"
+>
+  <p>
+    La exactitud es lo primero. Un cálculo erróneo puede llevar a una mala decisión, así que cada calculadora
+    sigue el mismo proceso antes de publicarse.
+  </p>
+  <h2>1. Solo cifras con fuente oficial</h2>
+  <p>
+    Todos los tipos, tramos, topes, bases y porcentajes están en un único registro por año. Cada cifra lleva
+    el enlace a su fuente oficial (BOE, Agencia Tributaria, Seguridad Social, SEPE, INE o boletín autonómico)
+    y la fecha en que se consultó. Si una cifra no se puede verificar, la calculadora lo indica en lugar de
+    dar un resultado dudoso. Puedes ver todas las fuentes en la página de{' '}
+    <a href="/fuentes">fuentes oficiales</a>.
+  </p>
+  <h2>2. Fórmulas separadas de la interfaz</h2>
+  <p>
+    Las fórmulas viven en un «motor de cálculo» independiente de la parte visual. Los importes se calculan en
+    céntimos para evitar errores de redondeo, y se aplican las mismas reglas de redondeo que usan los
+    organismos oficiales.
+  </p>
+  <h2>3. Pruebas automáticas en cada cambio</h2>
+  <ul>
+    <li>
+      <strong>Pruebas unitarias:</strong> casos normales, límites (topes máximos y mínimos, cambios de tramo,
+      cero) y casos absurdos.
+    </li>
+    <li>
+      <strong>Pruebas de propiedades:</strong> miles de combinaciones al azar para comprobar reglas lógicas,
+      como que un sueldo bruto mayor nunca dé un neto menor o que el desglose siempre sume el total.
+    </li>
+    <li>
+      <strong>Casos de referencia:</strong> cuando existe un simulador oficial (Agencia Tributaria, SEPE,
+      Seguridad Social), contrastamos al menos 15 casos y documentamos la fecha y el resultado.
+    </li>
+    <li>
+      <strong>Pruebas en navegador real</strong>, en móvil y en ordenador.
+    </li>
+  </ul>
+  <h2>4. Revisión y correcciones</h2>
+  <p>
+    Revisamos los parámetros cada vez que se publica una norma que los cambia y, como mínimo, al inicio de
+    cada año. Cada página muestra su fecha de última revisión. Si detectas un error, consulta nuestra
+    <a href="/politica-de-correcciones">política de correcciones</a>.
+  </p>
+</Texto>

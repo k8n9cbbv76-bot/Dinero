@@ -1,0 +1,39 @@
+---
+import Texto from '@/layouts/Texto.astro';
+import { SITIO } from '@/config/sitio';
+import { ACTUALIZACION_LEGAL } from '@/config/titular';
+---
+
+<Texto
+  titulo="Descargo de responsabilidad"
+  descripcion="Los resultados de nuestras calculadoras son orientativos. Te explicamos sus límites y cuándo conviene consultar a un profesional."
+  actualizado={ACTUALIZACION_LEGAL}
+>
+  <p>
+    Las calculadoras de {SITIO.nombre} se elaboran con la máxima exigencia: cada fórmula se basa en la
+    normativa publicada en el BOE y en la información de la Agencia Tributaria, la Seguridad Social, el SEPE y
+    otros organismos oficiales, y se comprueba con pruebas automáticas y, cuando existe, con el simulador
+    oficial. Aun así, sus resultados son <strong>orientativos</strong>.
+  </p>
+  <h2>Por qué un resultado puede no coincidir con tu caso</h2>
+  <ul>
+    <li>Tu convenio colectivo o contrato puede incluir conceptos, complementos o reglas propias.</li>
+    <li>Pueden concurrir circunstancias personales que la calculadora no contempla o simplifica.</li>
+    <li>La normativa cambia; puede haber un periodo hasta que actualicemos un parámetro.</li>
+    <li>
+      Algunos cálculos dependen de decisiones de la Administración, de un juez o de una entidad financiera.
+    </li>
+    <li>Los datos que introduces pueden contener errores.</li>
+  </ul>
+  <h2>Lo que no somos</h2>
+  <p>
+    No prestamos asesoramiento jurídico, fiscal, laboral ni financiero, ni somos un organismo oficial. Para
+    decisiones importantes (firmar un despido, presentar la declaración de la renta, contratar una hipoteca…)
+    consulta con un profesional colegiado o con el organismo competente.
+  </p>
+  <h2>Si encuentras un error</h2>
+  <p>
+    Te lo agradeceremos mucho. Consulta cómo comunicarlo en nuestra
+    <a href="/politica-de-correcciones">política de correcciones</a>.
+  </p>
+</Texto>
