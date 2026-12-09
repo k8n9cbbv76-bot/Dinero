@@ -3,7 +3,7 @@
 > Documento vivo. Se actualiza al terminar cada tarea.
 > Leyenda: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · `[!]` bloqueada (necesita al propietario)
 >
-> **Estado actual:** Fase 1 terminada (salvo pasos que dependen del propietario: D1, D2, D3, D5). Siguiente: Fase 2.
+> **Estado actual:** Fase 2 en curso: sueldo neto y neto→bruto publicados; casos dorados AEAT en marcha; faltan retención IRPF, estimación de la renta por comunidades y parámetros 2025.
 > **Última actualización:** 2026-12-09
 
 ---
@@ -151,35 +151,35 @@
 
 ### FASE 2 — Motor + Sueldo neto (calculadora estrella y plantilla de todas)
 **2.1 Parámetros 2025 y 2026 (verificados con fuente oficial)**
-- [ ] Seguridad Social: tipos de contingencias comunes, desempleo (indefinido/temporal), FP, MEI, bases mínimas por grupo y máxima, cotización adicional de solidaridad (si aplica).
-- [ ] IRPF estatal: escala general y del ahorro, mínimos personales y familiares, reducción por rendimientos del trabajo, gastos deducibles, discapacidad, movilidad geográfica.
-- [ ] Algoritmo de retenciones de la AEAT (art. 80–89 RIRPF y documento técnico anual): límites excluyentes de retención, tipo mínimo para temporales (2 %) y relaciones < 1 año, regularización, redondeos.
+- [~] Seguridad Social: (2026 hecho; falta 2025) tipos de contingencias comunes, desempleo (indefinido/temporal), FP, MEI, bases mínimas por grupo y máxima, cotización adicional de solidaridad (si aplica).
+- [~] IRPF estatal: (2026: lo que usa la retención está hecho; falta la escala del ahorro y la estatal de la cuota) escala general y del ahorro, mínimos personales y familiares, reducción por rendimientos del trabajo, gastos deducibles, discapacidad, movilidad geográfica.
+- [x] Algoritmo de retenciones de la AEAT (2026; la regularización a mitad de año queda fuera de alcance, D-013) (art. 80–89 RIRPF y documento técnico anual): límites excluyentes de retención, tipo mínimo para temporales (2 %) y relaciones < 1 año, regularización, redondeos.
 - [ ] Escalas autonómicas de las 15 CCAA de régimen común + Ceuta y Melilla (deducción 60 %).
-- [ ] País Vasco (Álava, Bizkaia, Gipuzkoa) y Navarra: implementar si se puede garantizar; si no, aviso claro.
+- [~] País Vasco (Álava, Bizkaia, Gipuzkoa) y Navarra: implementar si se puede garantizar; si no, aviso claro.
 
 **2.2 Motor**
-- [ ] `cotizacionesTrabajador()` y `cotizacionesEmpresa()`.
-- [ ] `retencionIRPF()` reproduciendo la AEAT.
+- [x] `calcularCotizaciones()` (trabajador y empresa).
+- [x] `calcularRetencion()` reproduciendo la AEAT.
 - [ ] `cuotaIRPFAnual()` (estatal + autonómica) para estimar la renta.
-- [ ] `sueldoNeto()` (anual, mensual, 12/14 pagas, prorrateo).
-- [ ] `sueldoBruto()` (inverso, por búsqueda numérica con precisión al céntimo).
+- [x] `calcularSueldoNeto()` (anual, mensual, 12/14 pagas, prorrateo).
+- [x] `calcularSueldoBruto()` (inverso, por búsqueda numérica con precisión al céntimo).
 
 **2.3 Pruebas**
-- [ ] Tests unitarios: normales, límites (base mínima/máxima, salto de tramo, 0, negativos, absurdos).
-- [ ] Propiedades: más bruto ⇒ neto ≥; desglose suma = total; bruto→neto→bruto vuelve al origen.
-- [ ] ≥ 15 casos dorados contra el simulador de retenciones de la AEAT (año 2026).
-- [ ] Cobertura ≥ 95 %.
+- [x] Tests unitarios: normales, límites (base mínima/máxima, salto de tramo, 0, negativos, absurdos).
+- [~] Propiedades (falta bruto→neto→bruto como propiedad de ida y vuelta): más bruto ⇒ neto ≥; desglose suma = total; bruto→neto→bruto vuelve al origen.
+- [~] ≥ 15 casos dorados contra el simulador de retenciones de la AEAT (año 2026).
+- [x] Cobertura ≥ 95 %.
 
 **2.4 Página**
-- [ ] Formulario completo (situación familiar, hijos y edades, ascendientes, discapacidad, contrato, movilidad), valores de ejemplo, validación amable, ayudas (i).
-- [ ] Resultado destacado + desglose + gráfico donut accesible con tabla alternativa.
-- [ ] "Cómo se calcula" dinámico con los números del usuario.
-- [ ] Ejemplos resueltos, 8–12 FAQ, fuentes, fecha de revisión, relacionadas, aviso.
-- [ ] Copiar enlace, imprimir/PDF (hoja de estilos de impresión).
-- [ ] SEO: título, descripción, canónica, JSON-LD (WebApplication, FAQPage, BreadcrumbList, HowTo), imagen Open Graph.
-- [ ] En móvil, barra fija con el resultado resumido (el resultado queda lejos del formulario en 360 px).
-- [ ] Página "Sueldo bruto a neto" y "Neto a bruto" y "Retención IRPF" (calculadoras 1, 2 y 3).
-- [ ] E2E Playwright móvil y escritorio.
+- [x] Formulario completo (situación familiar, hijos y edades, ascendientes, discapacidad, contrato, movilidad), valores de ejemplo, validación amable, ayudas (i).
+- [x] Resultado destacado + desglose + gráfico donut accesible con tabla alternativa.
+- [x] "Cómo se calcula" dinámico con los números del usuario.
+- [x] Ejemplos resueltos, 8–12 FAQ, fuentes, fecha de revisión, relacionadas, aviso.
+- [x] Copiar enlace, imprimir/PDF (hoja de estilos de impresión).
+- [~] (falta la imagen Open Graph propia) SEO: título, descripción, canónica, JSON-LD (WebApplication, FAQPage, BreadcrumbList, HowTo), imagen Open Graph.
+- [x] En móvil, barra fija con el resultado resumido (el resultado queda lejos del formulario en 360 px).
+- [~] (bruto→neto y neto→bruto hechas; falta Retención IRPF) Página "Sueldo bruto a neto" y "Neto a bruto" y "Retención IRPF" (calculadoras 1, 2 y 3).
+- [x] E2E Playwright móvil y escritorio.
 
 **DoD fase 2:** todos los parámetros con fuente (o en `VERIFICAR.md` y avisado); ≥ 15 casos dorados contrastados en verde; cobertura ≥ 95 %; Lighthouse ≥ 95; plantilla documentada en `CLAUDE.md` para reutilizar en el resto.
 

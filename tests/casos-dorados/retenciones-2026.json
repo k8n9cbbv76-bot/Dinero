@@ -1,0 +1,169 @@
+{
+  "descripcion": "Casos contrastados con el simulador oficial de retenciones 2026 de la Agencia Tributaria (versión de 1 de enero a 9 de septiembre de 2026; idéntica a la posterior salvo para La Palma). Se introdujeron los datos en el simulador y se anotó lo que devolvía.",
+  "fuente": "https://www2.agenciatributaria.gob.es/wlpl/PRET-R200/R260/index.zul",
+  "casos": [
+    {
+      "id": "01-guia-aeat",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1985,
+        "situacionFamiliar": 3,
+        "retribuciones": 28500,
+        "cotizaciones": 1700
+      },
+      "esperado": {
+        "tipo": 15.96,
+        "importe": 4548.6,
+        "base": 24800,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "02-limite-bajo",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1990,
+        "situacionFamiliar": 3,
+        "retribuciones": 15000,
+        "cotizaciones": 975
+      },
+      "esperado": {
+        "tipo": 0,
+        "importe": 0,
+        "base": 4723,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "03-tipo-bajo",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1990,
+        "situacionFamiliar": 3,
+        "retribuciones": 16500,
+        "cotizaciones": 1073
+      },
+      "esperado": {
+        "tipo": 1.62,
+        "importe": 267.3,
+        "base": 7131.25,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "04-monoparental-1hijo",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1988,
+        "situacionFamiliar": 1,
+        "retribuciones": 22000,
+        "cotizaciones": 1430,
+        "descendientes": [
+          {
+            "añoNacimiento": 2018,
+            "porEntero": true,
+            "discapacidad": "no"
+          }
+        ]
+      },
+      "esperado": {
+        "tipo": 8.51,
+        "importe": 1872.2,
+        "base": 18570,
+        "minimoPersonalFamiliar": 7950
+      }
+    },
+    {
+      "id": "06-2hijos-mitad",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1980,
+        "situacionFamiliar": 3,
+        "retribuciones": 45000,
+        "cotizaciones": 2925,
+        "descendientes": [
+          {
+            "añoNacimiento": 2012,
+            "porEntero": false,
+            "discapacidad": "no"
+          },
+          {
+            "añoNacimiento": 2016,
+            "porEntero": false,
+            "discapacidad": "no"
+          }
+        ]
+      },
+      "esperado": {
+        "tipo": 19.97,
+        "importe": 8986.5,
+        "base": 40075,
+        "minimoPersonalFamiliar": 8100
+      }
+    },
+    {
+      "id": "07-60000",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1980,
+        "situacionFamiliar": 3,
+        "retribuciones": 60000,
+        "cotizaciones": 3900
+      },
+      "esperado": {
+        "tipo": 24.44,
+        "importe": 14664,
+        "base": 54100,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "08-100000",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1975,
+        "situacionFamiliar": 3,
+        "retribuciones": 100000,
+        "cotizaciones": 4100
+      },
+      "esperado": {
+        "tipo": 32.1,
+        "importe": 32100,
+        "base": 93900,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "09-150000-limite-cuota",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1970,
+        "situacionFamiliar": 3,
+        "retribuciones": 150000,
+        "cotizaciones": 4200
+      },
+      "esperado": {
+        "tipo": 36.37,
+        "importe": 54555,
+        "base": 143800,
+        "minimoPersonalFamiliar": 5550
+      }
+    },
+    {
+      "id": "10-mayor-65",
+      "consultado": "2026-12-09",
+      "entrada": {
+        "añoNacimiento": 1959,
+        "situacionFamiliar": 3,
+        "retribuciones": 30000,
+        "cotizaciones": 1950
+      },
+      "esperado": {
+        "tipo": 15.69,
+        "importe": 4707,
+        "base": 26050,
+        "minimoPersonalFamiliar": 6700
+      }
+    }
+  ]
+}

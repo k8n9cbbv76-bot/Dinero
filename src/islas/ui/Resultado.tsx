@@ -4,19 +4,21 @@ import { formatearEuros } from '@/motor/comun/formato';
 
 interface PropsResultado {
   etiqueta: string;
-  importe: Centimos;
+  importe?: Centimos;
+  /** Cifra ya formateada (p. ej. un porcentaje), en lugar de `importe`. */
+  cifra?: string;
   /** Línea secundaria, p. ej. «al año en 14 pagas». */
   detalle?: ComponentChildren;
   children?: ComponentChildren;
 }
 
 /** Resultado principal, grande y destacado. Se anuncia a lectores de pantalla cuando cambia. */
-export function Resultado({ etiqueta, importe, detalle, children }: PropsResultado) {
+export function Resultado({ etiqueta, importe, cifra, detalle, children }: PropsResultado) {
   return (
     <section class="resultado" aria-label="Resultado">
       <p class="resultado__etiqueta">{etiqueta}</p>
       <p class="resultado__cifra cifra" aria-live="polite" aria-atomic="true">
-        {formatearEuros(importe)}
+        {cifra ?? (importe !== undefined ? formatearEuros(importe) : '')}
       </p>
       {detalle && <p class="resultado__detalle">{detalle}</p>}
       {children}

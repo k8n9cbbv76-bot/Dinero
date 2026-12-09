@@ -1,0 +1,243 @@
+---
+import Calculadora from '@/layouts/Calculadora.astro';
+import RetencionIrpf from '@/islas/nomina/RetencionIrpf';
+import { ESQUEMA_NOMINA, entradaNomina, type EstadoNomina } from '@/lib/formulario-nomina';
+import { escribirEstado, estadoPorDefecto } from '@/lib/estado-url';
+import { euros } from '@/motor/comun/dinero';
+import { formatearEuros, formatearPorcentaje } from '@/motor/comun/formato';
+import { calcularSueldoNeto } from '@/motor/nomina/sueldo-neto';
+import { PARAMETROS_2026 as P } from '@/motor/parametros/2026';
+
+const R = P.retenciones;
+const eur = (x: number) => formatearEuros(euros(x), { decimalesSiHace: true });
+const pct = (x: number) => formatearPorcentaje(x, Number.isInteger(x) ? 0 : 2);
+const L = R.limitesExcluyentes.valor;
+const escala = R.escala.valor;
+
+const base = estadoPorDefecto(ESQUEMA_NOMINA);
+const casos: { titulo: string; estado: EstadoNomina }[] = [
+  { titulo: 'Soltero, sin hijos, 22.000 €', estado: { ...base, bruto: 22000 } },
+  { titulo: 'Soltero, sin hijos, 35.000 €', estado: { ...base, bruto: 35000 } },
+  {
+    titulo: 'Con 2 hijos (a medias con el otro progenitor), 35.000 €',
+    estado: { ...base, bruto: 35000, hijos: [2015, 2019], hijosMitad: true },
+  },
+  {
+    titulo: 'Casado, cónyuge sin ingresos, 1 hijo, 35.000 €',
+    estado: { ...base, bruto: 35000, familia: '2', hijos: [2018] },
+  },
+  { titulo: 'Soltero, sin hijos, 55.000 €', estado: { ...base, bruto: 55000 } },
+  {
+    titulo: 'Contrato de menos de un año, 16.000 €',
+    estado: { ...base, bruto: 16000, contrato: 'temporal-corto' },
+  },
+];
+const filas = casos.map((e) => {
+  const t = entradaNomina(e.estado);
+  if (!t.ok) throw new Error(e.titulo);
+  return {
+    ...e,
+    r: calcularSueldoNeto(P, t.entrada),
+    enlace: `/retencion-irpf?${escribirEstado(ESQUEMA_NOMINA, e.estado)}`,
+  };
+});
+
+const preguntas = [
+  {
+    pregunta: '¿Qué es la retención de IRPF?',
+    respuesta:
+      'Es la parte de tu sueldo que la empresa se queda cada mes y entrega a Hacienda como adelanto del impuesto sobre la renta. Cuando haces la declaración de la renta se compara lo que te han retenido con el impuesto que te corresponde de verdad: si te retuvieron de más, te devuelven; si fue de menos, pagas la diferencia.',
+  },
+  {
+    pregunta: '¿Cómo calcula la empresa mi porcentaje de retención?',
+    respuesta:
+      'Con el procedimiento oficial del Reglamento del IRPF (artículos 80 a 89), que la Agencia Tributaria publica cada año como «algoritmo de retenciones». Tiene en cuenta tu sueldo anual, tus cotizaciones, tu situación familiar, tus hijos y ascendientes, tu edad, tu discapacidad y tu tipo de contrato. Esta calculadora reproduce ese algoritmo y está contrastada con el simulador oficial.',
+  },
+  {
+    pregunta: '¿Depende la retención de la comunidad autónoma en la que vivo?',
+    respuesta:
+      'No en el territorio común: la escala de retenciones es la misma en toda España. Solo cambia en Ceuta y Melilla (donde se aplica una bonificación) y en el País Vasco y Navarra, que tienen sus propias tablas. Lo que sí depende de la comunidad es el impuesto final de la declaración de la renta.',
+  },
+  {
+    pregunta: '¿Por debajo de qué sueldo no me retienen nada?',
+    respuesta: `Depende de tu situación: ${eur(L.situacion3[0])} al año si no tienes hijos (situación general), ${eur(L.situacion2[0])} si tu cónyuge gana ${eur(R.rentasMaximasConyugeSituacion2.valor)} o menos, o ${eur(L.situacion1[1])} si eres familia monoparental con un hijo. Tienes la tabla completa más abajo.`,
+  },
+  {
+    pregunta: '¿Hay una retención mínima?',
+    respuesta: `Sí. Si tu contrato dura menos de un año, la retención no puede ser inferior al ${pct(R.tipoMinimoInferiorAño.valor)}. Para algunas relaciones laborales especiales es del ${pct(R.tipoMinimoRelacionEspecial.valor)}. En Ceuta y Melilla esos mínimos son menores.`,
+  },
+  {
+    pregunta: '¿Por qué mi retención cambia a mitad de año?',
+    respuesta:
+      'Porque la empresa debe recalcularla (regularizarla) cuando cambian tus circunstancias: una subida de sueldo, un nuevo hijo, el fin de un contrato temporal, etc. Al regularizar, reparte lo que falta (o sobra) entre las nóminas que quedan, por eso el porcentaje puede subir o bajar bastante. Esta calculadora muestra el tipo para el año completo, sin regularizaciones.',
+  },
+  {
+    pregunta: '¿Puedo pedir que me retengan un porcentaje mayor?',
+    respuesta:
+      'Sí. Puedes pedir por escrito a la empresa un tipo de retención superior al que te corresponde, y lo aplicará al menos hasta final de año. Es útil si tienes otros ingresos y no quieres que la declaración te salga a pagar. No puedes pedir un porcentaje inferior.',
+  },
+  {
+    pregunta: '¿Qué es el modelo 145?',
+    respuesta:
+      'Es el formulario con el que comunicas a tu empresa tu situación personal y familiar (hijos, ascendientes, discapacidad, pensiones que pagas…). Si no lo entregas, la empresa calcula la retención como si no tuvieras hijos ni otras circunstancias, y normalmente te retendrá de más.',
+  },
+  {
+    pregunta: '¿Por qué tener dos pagadores hace que la renta salga a pagar?',
+    respuesta:
+      'Cada empresa calcula la retención solo con el sueldo que te paga ella, como si fuera tu único ingreso. Al sumar los dos sueldos en la declaración, el impuesto es mayor (porque el IRPF es progresivo) y lo retenido no alcanza. Por eso suele salir a pagar.',
+  },
+  {
+    pregunta: '¿Por qué un sueldo algo mayor puede tener una retención menor de lo esperado?',
+    respuesta: `Porque la cuota de retención tiene un tope: no puede superar el ${pct(R.limiteCuotaPorcentaje.valor)} de lo que tu sueldo excede del límite por debajo del cual no se retiene. Este tope solo actúa en sueldos poco superiores a ese límite y evita saltos bruscos.`,
+  },
+];
+
+const pasos = [
+  'A las retribuciones anuales se les restan las cotizaciones a la Seguridad Social y los otros gastos deducibles.',
+  'Se resta la reducción por rendimientos del trabajo (para sueldos moderados) y otras reducciones: así se obtiene la base para la retención.',
+  'Se aplica la escala de retenciones a la base y al mínimo personal y familiar; la diferencia es la cuota de retención.',
+  'El tipo de retención es la cuota dividida entre las retribuciones, truncado a dos decimales.',
+];
+---
+
+<Calculadora
+  slug="retencion-irpf"
+  tituloSeo="Calculadora de retención de IRPF 2026 en nómina"
+  descripcion="Calcula el porcentaje de retención de IRPF de tu nómina en 2026 con el algoritmo oficial de la Agencia Tributaria, paso a paso y contrastado con su simulador."
+  h1="Calculadora de retención de IRPF 2026"
+  entradilla="Calcula qué porcentaje de IRPF te debe retener tu empresa este año y comprueba si tu nómina es correcta."
+  preguntas={preguntas}
+  pasos={pasos}
+  ultimaRevision="2026-12-09"
+  relacionadas={['sueldo-neto', 'sueldo-bruto', 'declaracion-renta']}
+  fuentes={[
+    {
+      texto: 'Agencia Tributaria: algoritmo de cálculo del tipo de retención 2026 (PDF)',
+      url: 'https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf',
+    },
+    {
+      texto: 'Agencia Tributaria: simulador de retenciones 2026',
+      url: 'https://www2.agenciatributaria.gob.es/wlpl/PRET-R200/R260/index.zul',
+    },
+  ]}
+  normativa={[
+    {
+      texto: 'Reglamento del IRPF (RD 439/2007), arts. 80 a 89',
+      url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820',
+    },
+    { texto: 'Ley 35/2006, del IRPF', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764' },
+  ]}
+>
+  <RetencionIrpf client:load />
+
+  <Fragment slot="como-se-calcula">
+    <h2>Cómo se calcula la retención de IRPF</h2>
+    <p>
+      La retención no es un porcentaje fijo por tramos de sueldo, como a veces se cree. La empresa calcula,
+      con tus datos, cuánto impuesto te correspondería pagar en todo el año y lo reparte entre tus nóminas.
+    </p>
+    <ol>
+      {pasos.map((p) => (
+        <li>{p}</li>
+      ))}
+    </ol>
+    <h3>Escala de retenciones 2026</h3>
+    <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Escala de retenciones">
+      <table class="tabla">
+        <caption>Escala de retención (se aplica por tramos a la base)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Base desde</th>
+            <th scope="col">Hasta</th>
+            <th scope="col" class="num">
+              Tipo
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {escala.map((t, i) => (
+            <tr>
+              <td>{eur(t.desde)}</td>
+              <td>{escala[i + 1] ? eur(escala[i + 1]!.desde) : 'En adelante'}</td>
+              <td class="num">{pct(t.tipo)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>Sueldo por debajo del cual no hay retención</h3>
+    <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Límites sin retención">
+      <table class="tabla">
+        <caption>Retribuciones anuales máximas sin retención, según número de hijos</caption>
+        <thead>
+          <tr>
+            <th scope="col">Situación</th>
+            <th scope="col" class="num">
+              Sin hijos
+            </th>
+            <th scope="col" class="num">
+              1 hijo
+            </th>
+            <th scope="col" class="num">
+              2 o más
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Familia monoparental</th>
+            <td class="num">—</td>
+            <td class="num">{eur(L.situacion1[1])}</td>
+            <td class="num">{eur(L.situacion1[2])}</td>
+          </tr>
+          <tr>
+            <th scope="row">Cónyuge con {eur(R.rentasMaximasConyugeSituacion2.valor)} o menos</th>
+            <td class="num">{eur(L.situacion2[0])}</td>
+            <td class="num">{eur(L.situacion2[1])}</td>
+            <td class="num">{eur(L.situacion2[2])}</td>
+          </tr>
+          <tr>
+            <th scope="row">Otras situaciones</th>
+            <td class="num">{eur(L.situacion3[0])}</td>
+            <td class="num">{eur(L.situacion3[1])}</td>
+            <td class="num">{eur(L.situacion3[2])}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </Fragment>
+
+  <Fragment slot="ejemplos">
+    <h2>Ejemplos resueltos</h2>
+    <p>
+      Trabajadores de 35 años con contrato indefinido (salvo que se indique) en territorio común, en 2026.
+    </p>
+    <div class="tabla-desplazable" tabindex="0" role="region" aria-label="Ejemplos resueltos">
+      <table class="tabla">
+        <caption class="solo-lector">Ejemplos de retención</caption>
+        <thead>
+          <tr>
+            <th scope="col">Caso</th>
+            <th scope="col" class="num">
+              Retención
+            </th>
+            <th scope="col" class="num">
+              Al año
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr>
+              <th scope="row">
+                <a href={f.enlace}>{f.titulo}</a>
+              </th>
+              <td class="num">{pct(f.r.retencion.tipo)}</td>
+              <td class="num">{formatearEuros(f.r.irpfAnual)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Fragment>
+</Calculadora>

@@ -68,6 +68,7 @@ export const CALCULADORAS: readonly Calculadora[] = [
     'El porcentaje de IRPF que te deben retener.',
     'trabajo',
     ['irpf', 'retencion', 'nomina'],
+    'disponible',
   ),
   c('finiquito', 'Finiquito', 'Salario pendiente, vacaciones y pagas extra al dejar un trabajo.', 'trabajo', [
     'baja voluntaria',
