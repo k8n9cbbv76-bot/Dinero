@@ -74,7 +74,7 @@ Cada entrada: contexto · decisión · alternativas · por qué.
 - **Decisión:** el bruto se busca probando valores (bisección) con el motor directo, hasta el céntimo.
 - **Por qué:** no hay fórmula cerrada. Además, el tipo de retención se trunca a dos decimales, así que el neto no es
   perfectamente creciente (puede bajar unos euros al saltar una centésima): se devuelve el bruto más bajo que alcanza
-  el neto pedido.
+  el neto pedido, revisando también las zonas de tipo inferiores para no quedarse con un bruto mayor de lo necesario.
 
 ## D-016 · Sin compresión de HTML (2026-12-09)
 - **Decisión:** `compressHTML: false` en `astro.config.mjs`.

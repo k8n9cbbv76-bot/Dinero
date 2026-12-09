@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { PARAMETROS_2026 } from '@/motor/parametros/2026';
 import { calcularSueldoNeto, type EntradaSueldoNeto } from '@/motor/nomina/sueldo-neto';
+import { calcularSueldoBruto } from '@/motor/nomina/sueldo-bruto';
 import { centimos, sumar } from '@/motor/comun/dinero';
 
 const perfil = fc.record({
@@ -55,8 +56,46 @@ describe('propiedades del sueldo neto', () => {
       fc.property(perfil, brutoCent, fc.integer({ min: 1, max: 5_000_00 }), (p, b, extra) => {
         const menos = calcularSueldoNeto(PARAMETROS_2026, entrada(p, b));
         const mas = calcularSueldoNeto(PARAMETROS_2026, entrada(p, b + extra));
-        // Tolerancia de 1 céntimo por paga por redondeos de la retención.
-        expect(mas.netoAnual).toBeGreaterThanOrEqual(menos.netoAnual - 14);
+        // El tipo de retención se TRUNCA a dos decimales: cuando sube una centésima (p. ej. de 16,41 % a 16,42 %), la
+        // retención crece un 0,01 % del bruto y el neto puede bajar unos euros. Tolerancia: ese 0,01 % del bruto más
+        // 1 céntimo por paga de redondeo.
+        const tolerancia = Math.ceil((b + extra) * 0.0001) + 14;
+        expect(mas.netoAnual).toBeGreaterThanOrEqual(menos.netoAnual - tolerancia);
+      }),
+      { numRuns: 400 },
+    );
+  });
+
+  it('el salto por truncar el tipo existe de verdad (29.999,90 € frente a 30.000 €)', () => {
+    const p = {
+      pagas: 14,
+      prorrateadas: false,
+      contrato: 'indefinido',
+      grupo: 7,
+      añoNacimiento: 1991,
+      situacionFamiliar: 3,
+      discapacidad: 'no',
+      movilidadGeografica: false,
+      hijos: [],
+    } as const;
+    const a = calcularSueldoNeto(PARAMETROS_2026, entrada({ ...p, hijos: [] }, 2_999_990));
+    const b = calcularSueldoNeto(PARAMETROS_2026, entrada({ ...p, hijos: [] }, 3_000_000));
+    expect(b.retencion.tipo - a.retencion.tipo).toBeCloseTo(0.01, 6);
+    expect(b.netoAnual).toBeLessThan(a.netoAnual);
+  });
+
+  it('ida y vuelta: el bruto que da un neto es como mucho el bruto de partida', () => {
+    fc.assert(
+      fc.property(perfil, fc.integer({ min: 17_094_00, max: 200_000_00 }), (p, b) => {
+        const directo = calcularSueldoNeto(PARAMETROS_2026, entrada(p, b));
+        const { brutoAnual: _x, ...resto } = entrada(p, b);
+        const inverso = calcularSueldoBruto(PARAMETROS_2026, {
+          ...resto,
+          neto: directo.netoAnual,
+          objetivo: 'anual',
+        });
+        expect(inverso.brutoAnual).toBeLessThanOrEqual(b);
+        expect(inverso.detalle.netoAnual).toBeGreaterThanOrEqual(directo.netoAnual);
       }),
       { numRuns: 400 },
     );

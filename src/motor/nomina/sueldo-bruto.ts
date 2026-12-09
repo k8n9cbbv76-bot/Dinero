@@ -3,9 +3,12 @@
  *
  * No existe una fórmula cerrada: la retención depende del propio bruto (escala progresiva, reducción por
  * rendimientos del trabajo, límites…). Se busca por bisección, céntimo a céntimo, el MENOR bruto anual cuyo neto
- * alcanza el objetivo. El neto es casi siempre creciente con el bruto, pero no del todo: el tipo de retención se
- * TRUNCA a dos decimales, y cuando salta (p. ej. de 16,41 % a 16,42 %) el neto puede bajar unos euros aunque el bruto
- * suba unos céntimos. La bisección garantiza un bruto que alcanza el objetivo y tal que un céntimo menos no lo alcanza.
+ * alcanza el objetivo.
+ *
+ * Detalle importante: el neto NO es siempre creciente con el bruto. El tipo de retención se TRUNCA a dos decimales y,
+ * cuando salta una centésima (p. ej. de 16,41 % a 16,42 %), el neto puede bajar unos euros aunque el bruto suba unos
+ * céntimos. Por eso, tras una primera bisección, se revisan las «zonas» de tipo constante inmediatamente inferiores
+ * (dentro de cada zona el neto sí crece con el bruto) por si alguna alcanza el objetivo con menos bruto.
  */
 import { centimos, type Centimos } from '../comun/dinero';
 import type { Parametros2026 } from '../parametros/2026';
@@ -35,16 +38,31 @@ export function calcularSueldoBruto(par: Parametros2026, e: EntradaSueldoBruto):
   const calcular = (bruto: Centimos) => calcularSueldoNeto(par, { ...resto, brutoAnual: bruto });
   const medida = (r: ResultadoSueldoNeto) => (objetivo === 'mensual' ? r.netoMensual : r.netoAnual);
 
+  /** Menor b en (bajo, alto] con predicado cierto, sabiendo que es cierto en `alto` y «creciente» en el tramo. */
+  const biseccion = (bajo: number, alto: number, cumple: (b: number) => boolean): number => {
+    while (alto - bajo > 1) {
+      const medio = Math.floor((bajo + alto) / 2);
+      if (cumple(medio)) alto = medio;
+      else bajo = medio;
+    }
+    return alto;
+  };
+  const alcanza = (b: number) => medida(calcular(centimos(b))) >= neto;
+  const tipo = (b: number) => calcular(centimos(b)).retencion.tipo;
+
   // El neto nunca supera al bruto: el bruto buscado está entre el neto (anualizado) y el máximo.
   const pagasNeto = objetivo === 'mensual' ? (e.pagas === 14 && !e.prorrateadas ? 14 : 12) : 1;
-  let bajo = Math.max(1, neto * pagasNeto - 1);
-  let alto: number = BRUTO_MAXIMO;
-  if (medida(calcular(centimos(alto))) < neto) throw new RangeError('El neto deseado es demasiado alto');
-  // Invariante: medida(alto) ≥ neto. Se acota hasta que bajo y alto son consecutivos.
-  while (alto - bajo > 1) {
-    const medio = Math.floor((bajo + alto) / 2);
-    if (medida(calcular(centimos(medio))) >= neto) alto = medio;
-    else bajo = medio;
+  const minimo = Math.max(1, neto * pagasNeto - 1);
+  if (!alcanza(BRUTO_MAXIMO)) throw new RangeError('El neto deseado es demasiado alto');
+  let alto = biseccion(minimo, BRUTO_MAXIMO, alcanza);
+
+  // Revisión de zonas inferiores (como mucho unas pocas: cada salto de tipo resta solo unos euros).
+  for (let zonas = 0; zonas < 8; zonas++) {
+    const t = tipo(alto);
+    const inicioZona = biseccion(minimo, alto, (b) => tipo(b) >= t);
+    alto = biseccion(Math.max(minimo, inicioZona - 1), alto, alcanza);
+    if (inicioZona - 1 <= minimo || !alcanza(inicioZona - 1)) break;
+    alto = inicioZona - 1;
   }
   const brutoAnual = centimos(alto);
   return { brutoAnual, detalle: calcular(brutoAnual) };
