@@ -74,6 +74,34 @@
    }
   },
   {
+   "id": "05-casado-2hijos-menor3",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1984,
+    "situacionFamiliar": 2,
+    "retribuciones": 35000,
+    "cotizaciones": 2275,
+    "descendientes": [
+     {
+      "añoNacimiento": 2015,
+      "porEntero": true,
+      "discapacidad": "no"
+     },
+     {
+      "añoNacimiento": 2024,
+      "porEntero": true,
+      "discapacidad": "no"
+     }
+    ]
+   },
+   "esperado": {
+    "tipo": 13.65,
+    "importe": 4777.5,
+    "base": 30725,
+    "minimoPersonalFamiliar": 13450
+   }
+  },
+  {
    "id": "06-2hijos-mitad",
    "consultado": "2026-12-09",
    "entrada": {
@@ -199,6 +227,24 @@
    }
   },
   {
+   "id": "13-discapacidad-65-ayuda",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1985,
+    "situacionFamiliar": 3,
+    "discapacidad": "desde65",
+    "movilidadReducida": true,
+    "retribuciones": 25000,
+    "cotizaciones": 1625
+   },
+   "esperado": {
+    "tipo": 0,
+    "importe": 0,
+    "base": 13625,
+    "minimoPersonalFamiliar": 17550
+   }
+  },
+  {
    "id": "14-contrato-inferior-año",
    "consultado": "2026-12-09",
    "entrada": {
@@ -230,6 +276,23 @@
     "importe": 7128,
     "base": 33400,
     "minimoPersonalFamiliar": 5550
+   }
+  },
+  {
+   "id": "16-pensionista",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1958,
+    "situacionFamiliar": 3,
+    "situacionLaboral": "pensionista",
+    "retribuciones": 24000,
+    "cotizaciones": 0
+   },
+   "esperado": {
+    "tipo": 13.48,
+    "importe": 3235.2,
+    "base": 21400,
+    "minimoPersonalFamiliar": 6700
    }
   },
   {
@@ -354,6 +417,80 @@
    }
   },
   {
+   "id": "23-casado-exento",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1980,
+    "situacionFamiliar": 2,
+    "retribuciones": 17000,
+    "cotizaciones": 1105
+   },
+   "esperado": {
+    "tipo": 0,
+    "importe": 0,
+    "base": 8418.25,
+    "minimoPersonalFamiliar": 5550
+   }
+  },
+  {
+   "id": "24-monoparental-3hijos",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1985,
+    "situacionFamiliar": 1,
+    "retribuciones": 26000,
+    "cotizaciones": 1690,
+    "descendientes": [
+     {
+      "añoNacimiento": 2010,
+      "porEntero": true,
+      "discapacidad": "no"
+     },
+     {
+      "añoNacimiento": 2014,
+      "porEntero": true,
+      "discapacidad": "no"
+     },
+     {
+      "añoNacimiento": 2020,
+      "porEntero": true,
+      "discapacidad": "no"
+     }
+    ]
+   },
+   "esperado": {
+    "tipo": 6.86,
+    "importe": 1783.6,
+    "base": 21710,
+    "minimoPersonalFamiliar": 14650
+   }
+  },
+  {
+   "id": "25-hijo-adoptado-discapacidad",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1982,
+    "situacionFamiliar": 3,
+    "retribuciones": 50000,
+    "cotizaciones": 3250,
+    "descendientes": [
+     {
+      "añoNacimiento": 2019,
+      "añoAdopcion": 2025,
+      "porEntero": true,
+      "discapacidad": "desde65",
+      "movilidadReducida": true
+     }
+    ]
+   },
+   "esperado": {
+    "tipo": 14.53,
+    "importe": 7265,
+    "base": 44750,
+    "minimoPersonalFamiliar": 22750
+   }
+  },
+  {
    "id": "26-inferior-año-bajo",
    "consultado": "2026-12-09",
    "entrada": {
@@ -368,6 +505,69 @@
     "importe": 320,
     "base": 5794.75,
     "minimoPersonalFamiliar": 5550
+   }
+  },
+  {
+   "id": "27-desempleado",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1980,
+    "situacionFamiliar": 3,
+    "situacionLaboral": "desempleado",
+    "retribuciones": 21000,
+    "cotizaciones": 1365
+   },
+   "esperado": {
+    "tipo": 8.03,
+    "importe": 1686.3,
+    "base": 16306.75,
+    "minimoPersonalFamiliar": 5550
+   }
+  },
+  {
+   "id": "28-casado-hijo-80000",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1979,
+    "situacionFamiliar": 2,
+    "retribuciones": 80000,
+    "cotizaciones": 4000,
+    "descendientes": [
+     {
+      "añoNacimiento": 2011,
+      "porEntero": true,
+      "discapacidad": "no"
+     }
+    ]
+   },
+   "esperado": {
+    "tipo": 28.36,
+    "importe": 22688,
+    "base": 74000,
+    "minimoPersonalFamiliar": 7950
+   }
+  },
+  {
+   "id": "29-ascendiente-65",
+   "consultado": "2026-12-09",
+   "entrada": {
+    "añoNacimiento": 1975,
+    "situacionFamiliar": 3,
+    "retribuciones": 32000,
+    "cotizaciones": 2080,
+    "ascendientes": [
+     {
+      "añoNacimiento": 1961,
+      "convivencia": 1,
+      "discapacidad": "no"
+     }
+    ]
+   },
+   "esperado": {
+    "tipo": 16.46,
+    "importe": 5267.2,
+    "base": 27920,
+    "minimoPersonalFamiliar": 6700
    }
   },
   {

@@ -63,7 +63,9 @@ Cada entrada: contexto · decisión · alternativas · por qué.
   (art. 87 RIRPF) queda fuera de alcance y se explica en las preguntas frecuentes. Un ascendiente computa si tiene
   65 años o más (o discapacidad), como dice el art. 59 LIRPF, aunque el texto del algoritmo diga «edad < 64».
 - **Por qué:** la regularización depende de lo cobrado y retenido en meses anteriores, datos que la persona no suele
-  tener a mano; y la ley prevalece sobre una errata del documento técnico (se contrasta con el simulador en los casos dorados 29 y 30).
+  tener a mano; y la ley prevalece sobre una errata del documento técnico (contrastado con el simulador: el caso dorado 29, ascendiente de 65 años, computa; con 64 años el simulador
+  rechaza el dato con el aviso R9023 «Ascendientes menores de 65 años sin discapacidad no dan derecho a mínimo», y con un
+  hijo de 25 años da el aviso R9022; capturas en `tests/casos-dorados/evidencias/`).
 
 ## D-014 · Casos dorados automatizados contra el simulador de la AEAT (2026-12-09)
 - **Decisión:** un script con navegador rellena el simulador oficial de retenciones (versión 1-ene a 9-sep de 2026,
